@@ -1,0 +1,83 @@
+# Decision Log — Closet Planner
+
+Lightweight ADRs. Newest decisions reflect the latest thinking; revisit as we learn.
+
+## ADR-001 — Render outfits with paper-doll layering, not AI try-on
+
+**Decision:** The MVP renders outfits by layering background-removed clothing PNGs onto
+an avatar in fixed z-order. AI virtual try-on is deferred to an optional later feature.
+
+**Why:**
+- It's literally the "character creation screen" the product is about.
+- $0 marginal cost — no per-render API spend while validating an unproven idea.
+- Works offline, predictable output, no dependence on a model mangling patterns/logos.
+- AI try-on is a feature you *add to a working app*, not a foundation. Building it first
+  means paying per tap to test an idea that might not stick.
+
+**Alternatives considered:**
+- *AI virtual try-on:* highest wow, but per-image cost, latency, internet dependency,
+  and you don't control output quality. Slotted in later behind one button.
+- *Flat-lay collage:* easiest to build, but it's a mood board — already exists, low ceiling.
+
+**Status:** Accepted.
+
+## ADR-002 — Build on Expo / React Native, ship iOS + Android from one codebase
+
+**Decision:** Use Expo (React Native) + TypeScript rather than native Swift/SwiftUI.
+
+**Why:**
+- Requirement to ship to **both** iPhone and Android. Pure Swift would mean a second
+  Kotlin codebase and double maintenance.
+- Faster iteration, web preview for free, easier if the builder is more JS than Swift.
+- The only real cost vs. native is some camera/Vision polish — not worth a second
+  codebase for an MVP.
+
+**Alternatives considered:**
+- *Pure Swift/SwiftUI:* best native camera + Vision integration, but iOS-only.
+  Rejected once Android became a requirement.
+
+**Status:** Accepted.
+
+## ADR-003 — Background removal is on-device and free on both platforms
+
+**Decision:** Wrap platform-native segmentation behind one `removeBackground()` shim.
+iOS uses Vision foreground-mask; Android uses ML Kit Subject Segmentation. A hosted
+API is a graceful fallback only.
+
+**Why:**
+- The cutout is the technical crux and happens constantly (every item added). It must
+  be free and offline, or onboarding cost kills the app.
+- Both platforms now provide good on-device segmentation at no cost.
+
+**Implication:** Requires a custom native module → Expo Dev Client / prebuild (not Expo
+Go) once the real implementation lands. Mitigated by ADR-004.
+
+**Status:** Accepted.
+
+## ADR-004 — Stub the native path first; prove the loop in Expo Go
+
+**Decision:** Ship a stub `removeBackground()` that returns the original image so the
+entire app runs in Expo Go. Wire real native segmentation only after the core loop
+(capture → dress → plan) feels good.
+
+**Why:** Keeps risky native work off the critical path. The thing we most need to learn
+is whether dressing the avatar is fun — that doesn't require real cutouts to test.
+
+**Status:** Accepted.
+
+## ADR-005 — Local-first, no backend in the MVP
+
+**Decision:** All data (item records, images, outfits, planned days) lives on-device.
+No accounts, no cloud sync in the MVP.
+
+**Why:** Removes auth, infra, privacy-surface, and cost. A sync adapter can be added at
+the `storage/` boundary later without reworking the app.
+
+**Status:** Accepted.
+
+## Decisions still open
+
+- Avatar model: neutral mannequin vs. user's own photo as base (leaning mannequin for MVP).
+- Exact anchor/offset system for placing cut-outs believably on the avatar.
+- SQLite vs. WatermelonDB for the data layer.
+- Product name (see brainstorm — not yet decided).
