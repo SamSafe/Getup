@@ -1,4 +1,4 @@
-# Product Requirements — Closet Planner
+# Product Requirements — Getup
 
 ## Problem
 

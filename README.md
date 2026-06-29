@@ -1,4 +1,6 @@
-# Closet Planner (working title)
+# Getup
+
+> *getup (n.)* — an outfit, especially a striking or unusual one.
 
 Plan your outfits by building them on a little "character creation" screen.
 

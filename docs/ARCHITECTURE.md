@@ -1,4 +1,4 @@
-# Architecture — Closet Planner
+# Architecture — Getup
 
 ## Stack
 

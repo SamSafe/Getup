@@ -1,4 +1,4 @@
-# Decision Log — Closet Planner
+# Decision Log — Getup
 
 Lightweight ADRs. Newest decisions reflect the latest thinking; revisit as we learn.
 
@@ -80,4 +80,20 @@ the `storage/` boundary later without reworking the app.
 - Avatar model: neutral mannequin vs. user's own photo as base (leaning mannequin for MVP).
 - Exact anchor/offset system for placing cut-outs believably on the avatar.
 - SQLite vs. WatermelonDB for the data layer.
-- Product name (see brainstorm — not yet decided).
+
+## ADR-006 — Name the product "Getup"
+
+**Decision:** The product is named **Getup** ("getup" = an outfit, esp. a striking one).
+
+**Why:**
+- Neutral/unisex and says what the app is about, without the feminine skew of "Paperdoll."
+- Distinctive in the category: no existing outfit/closet app is named "Getup" (nearest
+  neighbors are *GetWardrobe* and *Fits* — different names).
+- Earlier candidates were rejected for being crowded generic terms: *Lookbook* (direct
+  competitor *Personal Lookbook* + generic industry word) and *Stencil* (established
+  graphic-design SaaS + a swarm of tattoo/drawing apps).
+
+**Open follow-ups:** secure domain (bare `.com` likely taken as a common word —
+consider `getgetup`/`.app`/`.style` variants) and social handles before public launch.
+
+**Status:** Accepted.

@@ -1,4 +1,4 @@
-# Roadmap — Closet Planner
+# Roadmap — Getup
 
 Phased so the riskiest assumption (is dressing the avatar *fun*?) is tested as early
 as possible, with native/infra work deferred until the loop is proven.
