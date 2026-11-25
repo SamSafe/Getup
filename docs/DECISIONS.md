@@ -95,3 +95,13 @@ Use a bundled mannequin or silhouette, fixed slot boxes, SQLite and an original-
 consider `getgetup`/`.app`/`.style` variants) and social handles before public launch.
 
 **Status:** Accepted.
+
+## ADR-007 — Mobile stack review for garment capture
+
+Keep Expo, React Native and TypeScript for the closet, dressing screen and week planner. Use a local Expo module with Swift and Kotlin implementations for cutouts. This choice also fits a fresh implementation: the calendar and wardrobe rules are identical on both phones, while the one platform-specific operation has a small input and output. Expo supports local modules in development builds. [Expo native modules](https://docs.expo.dev/workflow/customizing/)
+
+Flutter and Dart would be a good fit for a freeform canvas with custom painting and hit testing. Getup currently places a handful of image layers at fixed anchors. Flutter would still need a plugin or native bindings to invoke the same segmentation APIs. Two platform-native apps would allow direct SDK calls, but would give us two dressing and planning interfaces to implement and verify. Kotlin Multiplatform could share the calendar and wardrobe logic if native interfaces became necessary. [Flutter custom painting](https://api.flutter.dev/flutter/rendering/CustomPainter-class.html) · [Flutter native interop](https://docs.flutter.dev/platform-integration/platform-channels) · [Kotlin platform sharing](https://kotlinlang.org/docs/multiplatform/share-on-platforms.html)
+
+**Device check for the cutout milestone.** Pass a local garment file to the native module, write the transparent result to a temporary file, and return its URI to the review screen. Test the same flat, patterned and low-contrast garments on both phones. Inspect thin straps, sleeve edges and gaps between paired shoes. Record time to preview, whether the result was kept, and whether it reopens offline. On a fresh Android installation also try airplane mode before the model downloads. Offer the original image or a retake when a mask is unavailable. Apple provides foreground instance masks; Google's subject segmentation is beta and its model is delivered by Play services. [Apple Vision sample](https://developer.apple.com/documentation/vision/applying-visual-effects-to-foreground-subjects) · [Android subject segmentation](https://developers.google.com/ml-kit/vision/subject-segmentation/android)
+
+Revisit the renderer if on-device profiling shows dropped frames with real garment layers during movement or resizing. Revisit the segmentation model if garment edges fail the review. Neither outcome has been measured on physical phones yet.

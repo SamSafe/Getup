@@ -25,8 +25,7 @@ removeBackground(imageUri: string): Promise<string>  // returns transparent PNG 
 - **Android:** ML Kit **Subject Segmentation** — on-device, free.
 - **Fallback (any platform / older OS):** review and save the original photo or retake it. A hosted option would need a separate decision on consent and cost before implementation.
 
-Because this needs native code, it ships as a **custom Expo native module** (or a
-config plugin), which means using **Expo Dev Client / prebuild**, not Expo Go, once
+Because this needs native code, it ships as a **local Expo native module** with Swift and Kotlin implementations, which means using **Expo Dev Client / prebuild**, not Expo Go, once
 we wire the real implementation.
 
 ### Build-order trick
