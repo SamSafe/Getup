@@ -1,8 +1,6 @@
 import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
 
-export const tops = { shirt: 'Clay shirt', tee: 'Forest tee' } as const;
-export type Top = keyof typeof tops;
-export type Base = 'Mannequin' | 'Silhouette';
+import { tops, type Top, type Base } from '../lib/sample';
 
 export function DressingCanvas({ top, base }: { top: Top; base: Base }) {
   const skin = base === 'Silhouette' ? '#514e49' : '#d6b99d';

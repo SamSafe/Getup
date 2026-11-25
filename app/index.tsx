@@ -1,19 +1,30 @@
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
-import { DressingCanvas, tops, type Base, type Top } from '../components/DressingCanvas';
+import { ScrollView, Text, TextInput, View } from 'react-native';
+import { DressingCanvas } from '../components/DressingCanvas';
 import { Button, ui } from '../components/ui';
 
+import { saveLook, tops, type Top } from '../lib/sample';
+import { useWardrobe } from '../lib/Wardrobe';
+
 export default function Dress() {
-  const [top, setTop] = useState<Top>('shirt');
-  const [base, setBase] = useState<Base>('Mannequin');
+  const {state, update} = useWardrobe();
+  const {top, base, looks} = state;
+  const [name, setName] = useState('');
   return <ScrollView contentContainerStyle={ui.page}>
     <Text accessibilityRole="header" style={ui.title}>Sample wardrobe</Text>
     <View style={ui.canvas}><DressingCanvas top={top} base={base} /></View>
     <Text style={ui.heading}>Tops</Text>
     <View style={ui.row}>{(Object.keys(tops) as Top[]).map(id =>
-      <Button key={id} label={tops[id]} selected={id === top} onPress={() => setTop(id)} />)}</View>
+      <Button key={id} label={tops[id]} selected={id === top} onPress={() => update(s => ({...s, top: id}))} />)}</View>
     <Text style={ui.heading}>Base</Text>
     <View style={ui.row}>{(['Mannequin', 'Silhouette'] as const).map(value =>
-      <Button key={value} label={value} selected={value === base} onPress={() => setBase(value)} />)}</View>
+      <Button key={value} label={value} selected={value === base} onPress={() => update(s => ({...s, base: value}))} />)}</View>
+    <Text style={ui.heading}>Save this look</Text>
+    <TextInput accessibilityLabel="Outfit name" placeholder={tops[top]} value={name} maxLength={80}
+      onChangeText={setName} style={ui.button} />
+    <Button label="Save outfit" onPress={() => { if (update(s => saveLook(s, name))) setName(''); }} />
+    {looks.length > 0 && <Text style={ui.heading}>Saved outfits</Text>}
+    {looks.map(look => <Button key={look.id} label={look.name}
+      onPress={() => update(s => ({...s, top: look.top}))} />)}
   </ScrollView>;
 }
