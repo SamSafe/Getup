@@ -5,7 +5,7 @@ as possible, with native/infra work deferred until the loop is proven.
 
 ## Delivery order
 
-1. Ship a permission-free sample dressing screen on both mobile targets with a browser preview.
+1. Ship a permission-free sample dressing screen on iPhone and Android.
 2. Keep named sample looks and a weekly plan across restarts. The week starts Monday; previous, next and current-week controls move by calendar weeks. Select a day to assign, replace or clear one saved look. The same outfit can appear on multiple dates. Leaving the chooser without selecting keeps the existing plan. Crossing a month, year or daylight-saving boundary must preserve local calendar dates.
 3. Add a separate personal closet with durable photo import, category selection and original-photo review. Keep sample records distinguishable when introducing personal items.
 4. Add garment availability, Ready now, and current blocker details on upcoming plans. Test the full first-session loop before investing in native segmentation.
@@ -15,7 +15,7 @@ The weekly planner pulls a small part of the calendar milestone forward so the f
 
 ## Phase 0 — Skeleton (runs in Expo Go)
 
-Implemented sample scope: Dress, save and reopen a sample look, and assign, replace or clear it on any day of a navigable week. Personal capture, normalized garment records, and availability are next. Physical-device acceptance and the first-session study remain open.
+Implemented sample scope: Dress, save and reopen a sample look, and assign, replace or clear it on any day of a navigable week. Personal capture, normalized garment records, and availability are next. Physical-device acceptance and the first-session study remain open. On one iPhone and one Android phone, swap tops, save an outfit, plan it for tomorrow, close and reopen the app, and confirm the plan persists. For the capture milestone, also exercise photo permission denial, library import and offline reopening on each phone.
 
 Goal: the full core loop works end to end, even if rough.
 

@@ -9,8 +9,9 @@
       "expo-status-bar",
       "expo-sqlite"
     ],
-    "web": {
-      "bundler": "metro"
-    }
+    "platforms": [
+      "ios",
+      "android"
+    ]
   }
 }

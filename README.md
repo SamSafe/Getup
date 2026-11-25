@@ -2,22 +2,22 @@
 
 > *getup (n.)* — an outfit, especially a striking or unusual one.
 
-See how the clothes you own look together. Start with a neutral mannequin, or switch to a simple silhouette. Add photos of individual garments, pick their type and save the cutouts to your closet. Tap a garment to place it on the mannequin, then tap another of the same type to swap. Save a combination you like and assign it to a day.
+Getup is an iPhone and Android outfit planner. See how the clothes you own look together. Start with a neutral mannequin, or switch to a simple silhouette. Add photos of individual garments, pick their type and save the cutouts to your closet. Tap a garment to place it on the mannequin, then tap another of the same type to swap. Save a combination you like and assign it to a day.
 
 ## Status
 
-The sample wardrobe is runnable. Switch between two tops on the mannequin or silhouette, save a named outfit, then open **Plan the week** to assign it to a date. The sample draft, saved looks and weekly plan persist on the device or in the same browser. Personal garment capture, background removal and laundry tracking are planned. The [prototype brief](docs/PROTOTYPE.md) describes the intended full flow.
+The sample wardrobe is runnable. Switch between two tops on the mannequin or silhouette, save a named outfit, then open **Plan the week** to assign it to a date. The sample draft, saved looks and weekly plan persist on your phone. Personal garment capture, background removal and laundry tracking are planned. The [prototype brief](docs/PROTOTYPE.md) describes the intended full flow.
 
-## Run the sample
+## Try it on your phone
 
 Use the Node version in `.nvmrc`. From the repository root:
 
 ```sh
 npm ci
-npm run web
+npm start
 ```
 
-For a mobile preview, run `npm start` and open the project with a compatible Expo Go installation. To check a change locally, run `npm run typecheck` and `npm test`.
+Install the matching Expo Go version on your phone. Connect the phone and development machine to the same network, then scan the terminal QR code using Camera on iPhone or the Expo Go scanner on Android. If the phone cannot reach the WSL server over LAN, restart with `npm start -- --tunnel` (requires internet and the Expo tunnel helper). To check a change locally, run `npm run typecheck` and `npm test`.
 
 ## The core idea in one loop
 

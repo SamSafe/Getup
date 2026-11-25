@@ -28,7 +28,7 @@ an avatar in fixed z-order. AI virtual try-on is deferred to an optional later f
 **Why:**
 - Requirement to ship to **both** iPhone and Android. Pure Swift would mean a second
   Kotlin codebase and double maintenance.
-- Faster iteration, web preview for free, easier if the builder is more JS than Swift.
+- Shared TypeScript screens and domain logic keep the two mobile apps in step.
 - The only real cost vs. native is some camera/Vision polish — not worth a second
   codebase for an MVP.
 

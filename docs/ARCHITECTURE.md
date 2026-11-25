@@ -2,7 +2,7 @@
 
 ## Stack
 
-- **Framework:** Expo (React Native), TypeScript. One codebase → iOS, Android, web preview.
+- **Framework:** Expo (React Native), TypeScript. One native app codebase for iPhone and Android.
 - **Navigation:** Expo Router (file-based).
 - **State / data:** local-first. Item + outfit records in a local DB
   (prototype default: SQLite via `expo-sqlite`); image files in
@@ -76,7 +76,7 @@ PlannedDay
 
 ### Sample build storage
 
-The sample wardrobe stores a single versioned record under `getup.sample.v1` using SQLite key-value storage on native devices and local storage in the web preview. It contains sample choices and calendar dates. Read and write errors are shown to the wearer. When personal capture lands, keep the sample namespace separate and introduce the relational schema below for user garments.
+The sample wardrobe stores a single versioned record under `getup.sample.v1` using SQLite key-value storage on the phone. It contains sample choices and calendar dates. Read and write errors are shown to the wearer. When personal capture lands, keep the sample namespace separate and introduce the relational schema below for user garments.
 
 ### Persistence contract for personal garments
 
