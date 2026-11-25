@@ -2,24 +2,19 @@
 
 > *getup (n.)* — an outfit, especially a striking or unusual one.
 
-Plan your outfits by building them on a little "character creation" screen.
-
-Take a photo of yourself and individual photos of the clothes in your closet.
-The app cuts each item out of its background, and you dress an avatar by dragging
-items into slots (head / top / bottom / shoes / accessories). Save the combos as
-outfits and assign them to days on a calendar.
+See how the clothes you own look together. Start with a neutral mannequin, or switch to a simple silhouette. Add photos of individual garments, pick their type and save the cutouts to your closet. Tap a garment to place it on the mannequin, then tap another of the same type to swap. Save a combination you like and assign it to a day.
 
 ## Status
 
-Greenfield — planning stage. No code yet. See [docs/](docs/) for the full plan.
+Planning stage. The first build will let you try two tops on the mannequin. The [prototype brief](docs/PROTOTYPE.md) defines the screen flow, build order and first-session study. No app code or study results yet.
 
 ## The core idea in one loop
 
 1. **Capture** a clothing item → auto-remove background → save to your closet with a tag.
-2. **Dress** — fill body slots from your closet on the dressing screen.
+2. **Dress** — tap garment thumbnails to swap layers on the mannequin.
 3. **Plan** — save the combo as an outfit and assign it to a day.
 
-If that loop is fun, the app works. Everything else is polish.
+In Saved outfits, **Ready now** shows the looks you can put on with the clothes you have to hand. Mark a garment **In wash** or **Away** once and every look that uses it updates.
 
 ## Key decisions (the short version)
 

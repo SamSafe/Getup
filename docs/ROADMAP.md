@@ -3,6 +3,16 @@
 Phased so the riskiest assumption (is dressing the avatar *fun*?) is tested as early
 as possible, with native/infra work deferred until the loop is proven.
 
+## Delivery order
+
+1. Ship a permission-free sample dressing screen on both mobile targets with a browser preview.
+2. Keep named sample looks and a weekly plan across restarts. The week starts Monday; previous, next and current-week controls move by calendar weeks. Select a day to assign, replace or clear one saved look. The same outfit can appear on multiple dates. Leaving the chooser without selecting keeps the existing plan. Crossing a month, year or daylight-saving boundary must preserve local calendar dates.
+3. Add a separate personal closet with durable photo import, category selection and original-photo review. Keep sample records distinguishable when introducing personal items.
+4. Add garment availability, Ready now, and current blocker details on upcoming plans. Test the full first-session loop before investing in native segmentation.
+5. Add real cutouts, then test on physical phones before broadening the wardrobe editor. Measure first-session completion with the study in the prototype brief.
+
+The weekly planner pulls a small part of the calendar milestone forward so the first sample build can answer “what will I wear this week?” The personal closet and study remain release gates.
+
 ## Phase 0 — Skeleton (runs in Expo Go)
 
 Goal: the full core loop works end to end, even if rough.
@@ -12,13 +22,12 @@ Goal: the full core loop works end to end, even if rough.
 - [ ] Add-item flow: camera/import → **stubbed** `removeBackground()` (returns original) →
       tag category → save to closet.
 - [ ] Closet browser, filterable by category.
-- [ ] Dressing screen: body slots, fill from closet, swap items, layered render on a
-      placeholder mannequin.
+- [ ] Dress home: open on a bundled mannequin with a silhouette option. Tap a garment to replace its layer.
 - [ ] Save outfit (name + thumbnail).
+- [ ] Outfit availability: garment status, Ready now and All saved views, same-type swap, batch return and Undo.
 - [ ] Calendar: assign an outfit to a day, view planned days.
 
-**Exit criteria:** you can add a handful of items and plan a week of outfits without
-leaving the app. The loop *feels* good.
+**Exit criteria:** pass the six steps and first-session decision rule in the [prototype brief](PROTOTYPE.md). Start with two sample tops on a neutral mannequin; finish with a personal outfit that survives a restart on the chosen date.
 
 ## Phase 1 — Real cutouts
 
@@ -26,7 +35,7 @@ Goal: items actually look like clean stickers.
 
 - [ ] Move to Expo Dev Client / prebuild.
 - [ ] Native `removeBackground` module: iOS Vision + Android ML Kit behind the shim.
-- [ ] Hosted-API fallback path for unsupported devices.
+- [ ] Original-photo review for unsupported devices, unavailable models and rejected masks.
 - [ ] Cut-out quality pass: edge cleanup, drop shadow so items read as layered.
 
 **Exit criteria:** a typical closet photo produces a clean, usable cut-out on both platforms.
@@ -35,7 +44,6 @@ Goal: items actually look like clean stickers.
 
 Goal: the avatar feels personal; dressing feels intentional.
 
-- [ ] Optional: use the user's own photo/silhouette as the avatar base.
 - [ ] Per-item anchor/offset nudging so layers sit naturally.
 - [ ] Richer tagging (color auto-detect, season, occasion) and smarter closet filters.
 - [ ] Outfit thumbnails and a nicer outfit library.

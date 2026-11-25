@@ -5,7 +5,7 @@
 - **Framework:** Expo (React Native), TypeScript. One codebase → iOS, Android, web preview.
 - **Navigation:** Expo Router (file-based).
 - **State / data:** local-first. Item + outfit records in a local DB
-  (SQLite via `expo-sqlite`, or WatermelonDB if relations get heavy); image files in
+  (prototype default: SQLite via `expo-sqlite`); image files in
   the app's document directory, referenced by path.
 - **Images:** `expo-image-picker` / `expo-camera` for capture; `expo-image-manipulator`
   for resize/crop; cut-out PNGs stored with transparency.
@@ -23,8 +23,7 @@ removeBackground(imageUri: string): Promise<string>  // returns transparent PNG 
 - **iOS:** Vision framework `VNGenerateForegroundInstanceMaskRequest` (iOS 17+) —
   the "lift subject" capability. On-device, free.
 - **Android:** ML Kit **Subject Segmentation** — on-device, free.
-- **Fallback (any platform / older OS):** a hosted background-removal API. Costs per
-  call and needs internet, so it's a graceful degrade, not the default path.
+- **Fallback (any platform / older OS):** review and save the original photo or retake it. A hosted option would need a separate decision on consent and cost before implementation.
 
 Because this needs native code, it ships as a **custom Expo native module** (or a
 config plugin), which means using **Expo Dev Client / prebuild**, not Expo Go, once
@@ -44,8 +43,9 @@ feels right. This keeps the risky native work off the critical path.
   head → accessories.
 - Each clothing item has a category that maps to a slot and an anchor/offset so the
   cut-out sits roughly where it belongs on the avatar.
-- MVP avatar = a simple neutral mannequin/silhouette asset. Using the user's own photo
-  as the base is a later enhancement.
+- The bundled mannequin and silhouette share a pose and normalized slot coordinates. Store only the selected illustration ID. Capture accepts garment images; no personal body image is needed.
+- Save the reviewed cutout or chosen original to app-owned storage. Once saving succeeds, discard temporary capture and processing files. Leave the source in the user’s photo library alone. Trim transparent margins before placing cutouts.
+- Key optional placement corrections by garment ID; normalized offsets and scale work on either base.
 - Keep the renderer behind a `<DressingCanvas outfit={...} />` component so the layering
   engine can later be swapped for an AI try-on renderer without touching the rest of the app.
 
@@ -54,8 +54,9 @@ feels right. This keeps the risky native work off the critical path.
 ```
 Item
   id            string
-  imageUri      string      // cut-out PNG in document dir
+  imageUri      string      // app-relative asset path for cutout or reviewed original
   category      enum        // head | top | bottom | outerwear | shoes | accessory
+  availability  enum        // available (default) | in_wash | away
   color         string?     // optional tag
   season        enum[]?     // optional
   occasion      string[]?   // optional
@@ -64,7 +65,7 @@ Item
 Outfit
   id            string
   name          string
-  itemIds       string[]    // references Items, one per filled slot
+  slots         map<Category, ItemId>    // a missing key means an empty slot
   thumbnailUri  string?     // rendered preview
   createdAt     number
 
@@ -73,9 +74,25 @@ PlannedDay
   outfitId      string      // references Outfit
 ```
 
+### Persistence contract for the first build
+
+Store items, outfits, outfit slots and planned days in SQLite. Give outfit slots a composite primary key of outfit ID and category. Enable foreign keys on each connection. Use a unique local date string as the planned-day key. Obtain year, month and day from the local calendar selection; converting midnight to UTC can shift a planned outfit by a day. Save the current personal draft separately so experimenting never mutates a saved outfit.
+
+Copy picker output into app-owned storage before committing the item. Use generated filenames and store relative paths so records survive a sandbox path change. On a failed insert, remove the unused copy. On startup, remove abandoned temporary imports. An unavailable image should offer re-import without losing its outfit or day. Treat thumbnails as derived files that can be regenerated. Save an outfit and its slots in one transaction; a failed save leaves the previous combination intact.
+
+### Outfit readiness
+
+Persist the status once on each item. Older records inherit available. On reading saved looks, join outfit slots to items and collect the unavailable members. An empty blocker list makes a nonempty outfit ready. Apply the same calculation when displaying upcoming plans. A missing referenced item is a repair condition and excludes the outfit from Ready now. Render status in text as well as colour.
+
+Commit a laundry batch in one SQLite transaction, then refresh the closet, saved looks and visible plans from the committed state. Undo restores the previous statuses for that action. Computing readiness on read also works after restart and offline; the app needs no scheduled worker, notification permission or continuously running service. Status updates never edit the outfit slots or planned-day record.
+
+### Native feasibility check
+
+Test one flat garment, one patterned garment and one low-contrast garment on each target phone. Inspect edges on both light and dark backgrounds. Also test Android on a fresh installation with airplane mode enabled. ML Kit downloads the segmentation model through Google Play services, so first-use offline capture must still allow saving the original. [Android subject segmentation documentation](https://developers.google.com/ml-kit/vision/subject-segmentation/android)
+
 ## Module boundaries (keep these swappable)
 
-- `removeBackground()` — platform shim; can fall back to hosted API.
+- `removeBackground()` — platform shim; review can keep the original if no usable mask is available.
 - `<DressingCanvas />` — layering renderer today; AI try-on renderer later.
 - `storage/` — local DB + file access; can grow a cloud sync adapter later.
 
@@ -83,9 +100,9 @@ PlannedDay
 
 ```
 app/                 # Expo Router screens
-  index.tsx          # closet / home
+  index.tsx          # Dress / home, with closet tray
   capture.tsx        # add item flow
-  dress.tsx          # dressing screen
+  closet.tsx         # expanded wardrobe and item editing
   plan.tsx           # calendar
 components/
   DressingCanvas.tsx
@@ -102,5 +119,5 @@ assets/
 
 - Exact anchor/offset model for placing cut-outs on the avatar so layering looks
   intentional rather than random. May need per-item manual nudge in the editor.
-- Whether SQLite is enough or relations justify WatermelonDB.
+- Measure closet browsing and thumbnail loading with a realistically sized local collection before reconsidering SQLite.
 - Image storage size management as closets grow (thumbnail vs. full-res).

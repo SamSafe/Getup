@@ -32,9 +32,14 @@ little avatar by mixing items, and plan what you'll wear day to day.
 5. As a user, I can **save an outfit** and give it a name.
 6. As a user, I can **assign an outfit to a day** and see a calendar of planned days.
 
+7. As a user, I can mark a garment **In wash** or **Away**, find the saved looks I can wear now, and restore the garment when it returns.
+
+## First release behavior
+
+The working design uses a bundled mannequin, an optional silhouette, six clothing slots and one outfit per local calendar date. Swapping one garment keeps the other slots in place. The wearer can plan a partial outfit and fill the remaining slots later. The [prototype brief](PROTOTYPE.md) specifies each screen, how edits affect saved dates, and what to test with the first five participants.
+
 ## Later (post-MVP)
 
-- Photograph yourself and use your own silhouette/photo as the avatar base.
 - "See it on me" — AI virtual try-on for a photoreal render (premium, per-render cost).
 - Outfit suggestions (weather-aware, occasion-aware, "you haven't worn this lately").
 - Wear-tracking / cost-per-wear stats.

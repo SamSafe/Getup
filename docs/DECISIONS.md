@@ -42,7 +42,7 @@ an avatar in fixed z-order. AI virtual try-on is deferred to an optional later f
 
 **Decision:** Wrap platform-native segmentation behind one `removeBackground()` shim.
 iOS uses Vision foreground-mask; Android uses ML Kit Subject Segmentation. A hosted
-API is a graceful fallback only.
+API was considered as a fallback. The prototype uses original-photo review when a cutout is unavailable (see the working defaults below).
 
 **Why:**
 - The cutout is the technical crux and happens constantly (every item added). It must
@@ -75,11 +75,9 @@ the `storage/` boundary later without reworking the app.
 
 **Status:** Accepted.
 
-## Decisions still open
+## Working defaults for the first prototype
 
-- Avatar model: neutral mannequin vs. user's own photo as base (leaning mannequin for MVP).
-- Exact anchor/offset system for placing cut-outs believably on the avatar.
-- SQLite vs. WatermelonDB for the data layer.
+Use a bundled mannequin or silhouette, fixed slot boxes, SQLite and an original-photo fallback. These choices let us test whether swapping garments helps someone decide what to wear, with no account or paid service. The Android model may need a first-time download. The [prototype brief](PROTOTYPE.md) defines the test; revisit placement controls if garment alignment prevents people from judging an outfit. A personal photo and body measurements are unnecessary for the first release. Hosted cutouts remain a later decision.
 
 ## ADR-006 — Name the product "Getup"
 
