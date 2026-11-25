@@ -1,0 +1,128 @@
+import { Stack } from 'expo-router';
+import * as Picker from 'expo-image-picker';
+import type { File } from 'expo-file-system';
+import { useEffect, useRef, useState } from 'react';
+import { FlatList, Image, Text, View } from 'react-native';
+import { Button, ui } from '../components/ui';
+import { garmentUri, listGarments, preparePreview, saveGarment } from '../lib/closet';
+import { categories, type Category, type Garment } from '../lib/garments';
+
+type Filter = Category | 'All';
+function discardPreview(file: File | null) {
+  // Only touches our generated cache file. The system can reclaim it if already in use.
+  try { if (file?.exists) file.delete(); } catch {}
+}
+
+function GarmentTile({item}: {item: Garment}) {
+  const [missing, setMissing] = useState(false);
+  return <View style={{flex: 1, maxWidth:'50%', padding: 5}}>
+    {missing ? <Text>Photo unavailable</Text> :
+      <Image source={{uri: garmentUri(item.id)}} resizeMode="contain"
+        accessibilityLabel={item.category + ' garment'} onError={() => setMissing(true)}
+        style={{height:140, backgroundColor:'#eee9dc', borderRadius:10}} />}
+    <Text>{item.category}</Text>
+  </View>;
+}
+
+export default function Closet() {
+  const [items, setItems] = useState<Garment[] | null>(null);
+  const [filter, setFilter] = useState<Filter>('All');
+  const [category, setCategory] = useState<Category | null>(null);
+  const [preview, setPreview] = useState<File | null>(null);
+  const owned = useRef<File | null>(null);
+  const mounted = useRef(false);
+  const picking = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+
+  function reload() {
+    try { setItems(listGarments()); setMessage(''); }
+    catch { setMessage('Could not open your closet. Try again.'); }
+  }
+  useEffect(() => {
+    mounted.current = true;
+    reload();
+    return () => {
+      mounted.current = false;
+      discardPreview(owned.current);
+      owned.current = null;
+    };
+  }, []);
+
+  async function pick(source: 'library' | 'camera') {
+    if (picking.current) return;
+    picking.current = true;
+    setBusy(true);
+    setMessage('');
+    try {
+      const options: Picker.ImagePickerOptions = {mediaTypes: ['images'], allowsMultipleSelection: false};
+      if (source === 'camera') {
+        const permission = await Picker.requestCameraPermissionsAsync();
+        if (!mounted.current) return;
+        if (!permission.granted) {
+          setMessage('Camera access is off. Choose a photo from your library instead.');
+          return;
+        }
+      }
+      const result = source === 'camera'
+        ? await Picker.launchCameraAsync(options) : await Picker.launchImageLibraryAsync(options);
+      if (result.canceled || !mounted.current) return;
+      const file = await preparePreview(result.assets[0].uri);
+      if (!mounted.current) { discardPreview(file); return; }
+      owned.current = file;
+      setPreview(file);
+      setCategory(filter === 'All' ? null : filter);
+    } catch {
+      if (mounted.current) setMessage('Could not open that photo. Try the library or choose another image.');
+    } finally {
+      picking.current = false;
+      if (mounted.current) setBusy(false);
+    }
+  }
+
+  function clearPreview() {
+    discardPreview(owned.current);
+    owned.current = null;
+    setPreview(null);
+  }
+
+  function save() {
+    if (!owned.current || !category) return;
+    try {
+      const item = saveGarment(owned.current, category);
+      clearPreview();
+      setItems(previous => [item, ...(previous ?? [])]);
+      if (filter !== 'All') setFilter(category);
+      setMessage('Saved to your closet.');
+    } catch { setMessage('Could not save this garment. Check free space and try again.'); }
+  }
+
+  const visible = (items ?? []).filter(item => filter === 'All' || item.category === filter);
+  return <>
+    <Stack.Screen options={{headerTitle: 'My closet'}} />
+    <FlatList data={preview ? [] : visible} numColumns={2} keyExtractor={item => item.id}
+      contentContainerStyle={ui.page} renderItem={({item}) => <GarmentTile item={item} />}
+      ListHeaderComponent={<View style={{gap:12}}>
+        <Text accessibilityRole="header" style={ui.title}>{preview ? 'Review garment' : 'My closet'}</Text>
+        {message ? <Text accessibilityLiveRegion="polite">{message}</Text> : null}
+        {preview ? <>
+          <Image source={{uri:preview.uri}} resizeMode="contain" accessibilityLabel="Garment photo to save"
+            style={{height:240,backgroundColor:'#eee9dc',borderRadius:12}} />
+          <Text>Original photo · choose a clothing type</Text>
+          <View style={ui.row}>{categories.map(c =>
+            <Button key={c} label={c} selected={category === c} onPress={() => setCategory(c)} />)}</View>
+          {category && <Button label="Save garment" onPress={save} />}
+          <Button label="Cancel" onPress={() => { clearPreview(); setMessage(''); }} />
+        </> : items === null ? <Button label="Reload closet" onPress={reload} /> : <>
+          {busy ? <Text>Opening photo…</Text> : <View style={ui.row}>
+            <Button label="Choose photo" onPress={() => void pick('library')} />
+            <Button label="Take photo" onPress={() => void pick('camera')} />
+          </View>}
+          <View style={ui.row}>{(['All', ...categories] as const).map(c =>
+            <Button key={c} label={c} selected={filter === c} onPress={() => setFilter(c)} />)}</View>
+          {visible.length === 0 && <Text>{items.length === 0
+            ? 'Add a photo of one piece of clothing to start your closet.' : 'No garments of this type yet.'}</Text>}
+        </>}
+      </View>} />
+  </>;
+}

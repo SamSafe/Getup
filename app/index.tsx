@@ -13,6 +13,7 @@ export default function Dress() {
   const [name, setName] = useState('');
   return <ScrollView contentContainerStyle={ui.page}>
     <Text accessibilityRole="header" style={ui.title}>Sample wardrobe</Text>
+    <Button label="My closet" onPress={() => router.push('/closet')} />
     <Button label="Plan the week" onPress={() => router.push('/week')} />
     <View style={ui.canvas}><DressingCanvas top={top} base={base} /></View>
     <Text style={ui.heading}>Tops</Text>
