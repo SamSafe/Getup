@@ -7,7 +7,15 @@
     "plugins": [
       "expo-router",
       "expo-status-bar",
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a garment photo for your closet.",
+          "cameraPermission": "Photograph a garment for your closet.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "platforms": [
       "ios",
