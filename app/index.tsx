@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { DressingCanvas } from '../components/DressingCanvas';
@@ -12,6 +13,7 @@ export default function Dress() {
   const [name, setName] = useState('');
   return <ScrollView contentContainerStyle={ui.page}>
     <Text accessibilityRole="header" style={ui.title}>Sample wardrobe</Text>
+    <Button label="Plan the week" onPress={() => router.push('/week')} />
     <View style={ui.canvas}><DressingCanvas top={top} base={base} /></View>
     <Text style={ui.heading}>Tops</Text>
     <View style={ui.row}>{(Object.keys(tops) as Top[]).map(id =>
