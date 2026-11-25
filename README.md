@@ -6,7 +6,7 @@ Getup is an iPhone and Android outfit planner. See how the clothes you own look 
 
 ## Status
 
-The sample wardrobe is runnable. Switch between two tops on the mannequin or silhouette, save a named outfit, then open **Plan the week** to assign it to a date. The sample draft, saved looks and weekly plan persist on your phone. Personal garment capture, background removal and laundry tracking are planned. The [prototype brief](docs/PROTOTYPE.md) describes the intended full flow.
+The sample wardrobe is runnable. Switch between two tops on the mannequin or silhouette, save a named outfit, then open **Plan the week** to assign it to a date. The sample draft, saved looks and weekly plan persist on your phone. Open **My closet** to take or choose a garment photo, review it, choose a clothing type and save. The personal closet keeps a local copy and supports filtering by type. This release shows the original background. Dressing and weekly planning currently use the sample wardrobe. The [prototype brief](docs/PROTOTYPE.md) describes the intended full flow.
 
 ## Try it on your phone
 

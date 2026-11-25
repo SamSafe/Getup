@@ -75,9 +75,13 @@ PlannedDay
 
 ### Sample build storage
 
-The sample wardrobe stores a single versioned record under `getup.sample.v1` using SQLite key-value storage on the phone. It contains sample choices and calendar dates. Read and write errors are shown to the wearer. When personal capture lands, keep the sample namespace separate and introduce the relational schema below for user garments.
+The sample wardrobe stores a single versioned record under `getup.sample.v1` using SQLite key-value storage on the phone. It contains sample choices and calendar dates. Read and write errors are shown to the wearer. Personal garments now use a separate SQLite database and an app-owned image directory. The sample wardrobe and weekly plans retain their existing format.
 
-### Persistence contract for personal garments
+### Current capture implementation
+
+Camera and library picks share one review screen. The native image manipulator prepares a JPEG preview with a 1600-pixel decode bound on each dimension. Save copies the reviewed image to the app's documents directory and inserts the generated ID and category in SQLite. The ID resolves to a filename relative to that directory. Failed inserts discard the copy; opening the database after an interrupted save removes unreferenced garment files. Cancel discards the prepared preview. A missing saved file has a visible placeholder. Background segmentation and personal outfit references are later increments.
+
+### Persistence contract for personal outfits
 
 Store items, outfits, outfit slots and planned days in SQLite. Give outfit slots a composite primary key of outfit ID and category. Enable foreign keys on each connection. Use a unique local date string as the planned-day key. Obtain year, month and day from the local calendar selection; converting midnight to UTC can shift a planned outfit by a day. Save the current personal draft separately so experimenting never mutates a saved outfit.
 

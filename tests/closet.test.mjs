@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { categories, createCloset, commitImport } from '../lib/garments.ts';
 
@@ -26,4 +29,22 @@ test('an interrupted copy or rejected row discards only the destination', () => 
     assert.deepEqual(steps, failure === 'copy' ? ['copy','discard'] :
       failure === 'record' ? ['copy','record','discard'] : ['copy','record']);
   }
+});
+
+test('a saved garment keeps its id and type when the closet reopens', t => {
+  const folder = mkdtempSync(join(tmpdir(), 'getup-closet-'));
+  t.after(() => rmSync(folder, {recursive: true, force: true}));
+  const path = join(folder, 'closet.db');
+  const first = new DatabaseSync(path);
+  try {
+    first.exec(createCloset);
+    first.prepare('INSERT INTO garments VALUES (?, ?)').run('shirt1', 'Tops');
+  } finally { first.close(); }
+
+  const reopened = new DatabaseSync(path);
+  try {
+    reopened.exec(createCloset);
+    const row = reopened.prepare('SELECT id, category FROM garments').get();
+    assert.deepEqual({...row}, {id: 'shirt1', category: 'Tops'});
+  } finally { reopened.close(); }
 });

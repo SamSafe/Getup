@@ -15,15 +15,16 @@ The weekly planner pulls a small part of the calendar milestone forward so the f
 
 ## Phase 0 — Skeleton (runs in Expo Go)
 
-Implemented sample scope: Dress, save and reopen a sample look, and assign, replace or clear it on any day of a navigable week. Personal capture, normalized garment records, and availability are next. Physical-device acceptance and the first-session study remain open. On one iPhone and one Android phone, swap tops, save an outfit, plan it for tomorrow, close and reopen the app, and confirm the plan persists. For the capture milestone, also exercise photo permission denial, library import and offline reopening on each phone.
+Implemented sample scope: Dress, save and reopen a sample look, and assign, replace or clear it on any day of a navigable week. The personal closet now supports camera and library input, review, category filters and durable storage. Next, let people wear their imported pieces on the mannequin and save personal combinations before adding laundry tracking. Physical-device acceptance and the first-session study remain open. On one iPhone and one Android phone, swap tops, save an outfit, plan it for tomorrow, close and reopen the app, and confirm the plan persists. For the capture milestone, also exercise photo permission denial, library import and offline reopening on each phone.
+
+**Device acceptance for this increment:** On each phone, deny the camera request and import a shirt from the library. Cancel once and confirm the count stays the same. Save it as Tops, restart offline and open the Tops filter. Verify the image loads, the library original is intact and the sample outfits still open. Then grant camera access and repeat with a photo taken inside Getup.
 
 Goal: the full core loop works end to end, even if rough.
 
 - [x] Expo + TypeScript + Expo Router project scaffold.
 - [ ] Local data layer (SQLite) with Item / Outfit / PlannedDay models.
-- [ ] Add-item flow: camera/import → **stubbed** `removeBackground()` (returns original) →
-      tag category → save to closet.
-- [ ] Closet browser, filterable by category.
+- [x] Capture or import, review the original photo, choose a category and save to the personal closet.
+- [x] Personal closet browser, filterable by category.
 - [x] Dress home: open on a bundled mannequin with a silhouette option. Tap a garment to replace its layer.
 - [ ] Save outfit (name + thumbnail).
 - [ ] Outfit availability: garment status, Ready now and All saved views, same-type swap, batch return and Undo.
