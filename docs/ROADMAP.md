@@ -15,17 +15,19 @@ The weekly planner pulls a small part of the calendar milestone forward so the f
 
 ## Phase 0 — Skeleton (runs in Expo Go)
 
+Implemented sample scope: Dress, save and reopen a sample look, and assign, replace or clear it on any day of a navigable week. Personal capture, normalized garment records, and availability are next. Physical-device acceptance and the first-session study remain open.
+
 Goal: the full core loop works end to end, even if rough.
 
-- [ ] Expo + TypeScript + Expo Router project scaffold.
+- [x] Expo + TypeScript + Expo Router project scaffold.
 - [ ] Local data layer (SQLite) with Item / Outfit / PlannedDay models.
 - [ ] Add-item flow: camera/import → **stubbed** `removeBackground()` (returns original) →
       tag category → save to closet.
 - [ ] Closet browser, filterable by category.
-- [ ] Dress home: open on a bundled mannequin with a silhouette option. Tap a garment to replace its layer.
+- [x] Dress home: open on a bundled mannequin with a silhouette option. Tap a garment to replace its layer.
 - [ ] Save outfit (name + thumbnail).
 - [ ] Outfit availability: garment status, Ready now and All saved views, same-type swap, batch return and Undo.
-- [ ] Calendar: assign an outfit to a day, view planned days.
+- [x] Calendar: assign an outfit to a day, view planned days.
 
 **Exit criteria:** pass the six steps and first-session decision rule in the [prototype brief](PROTOTYPE.md). Start with two sample tops on a neutral mannequin; finish with a personal outfit that survives a restart on the chosen date.
 

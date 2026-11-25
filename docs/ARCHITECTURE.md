@@ -74,7 +74,11 @@ PlannedDay
   outfitId      string      // references Outfit
 ```
 
-### Persistence contract for the first build
+### Sample build storage
+
+The sample wardrobe stores a single versioned record under `getup.sample.v1` using SQLite key-value storage on native devices and local storage in the web preview. It contains sample choices and calendar dates. Read and write errors are shown to the wearer. When personal capture lands, keep the sample namespace separate and introduce the relational schema below for user garments.
+
+### Persistence contract for personal garments
 
 Store items, outfits, outfit slots and planned days in SQLite. Give outfit slots a composite primary key of outfit ID and category. Enable foreign keys on each connection. Use a unique local date string as the planned-day key. Obtain year, month and day from the local calendar selection; converting midnight to UTC can shift a planned outfit by a day. Save the current personal draft separately so experimenting never mutates a saved outfit.
 

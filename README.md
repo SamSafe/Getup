@@ -6,7 +6,18 @@ See how the clothes you own look together. Start with a neutral mannequin, or sw
 
 ## Status
 
-Planning stage. The first build will let you try two tops on the mannequin. The [prototype brief](docs/PROTOTYPE.md) defines the screen flow, build order and first-session study. No app code or study results yet.
+The sample wardrobe is runnable. Switch between two tops on the mannequin or silhouette, save a named outfit, then open **Plan the week** to assign it to a date. The sample draft, saved looks and weekly plan persist on the device or in the same browser. Personal garment capture, background removal and laundry tracking are planned. The [prototype brief](docs/PROTOTYPE.md) describes the intended full flow.
+
+## Run the sample
+
+Use the Node version in `.nvmrc`. From the repository root:
+
+```sh
+npm ci
+npm run web
+```
+
+For a mobile preview, run `npm start` and open the project with a compatible Expo Go installation. To check a change locally, run `npm run typecheck` and `npm test`.
 
 ## The core idea in one loop
 
