@@ -15,13 +15,18 @@ export default function Dress() {
   const [readyOnly, setReadyOnly] = useState(true);
   const visible = readyOnly ? looks.filter(look => !look.blockers.length) : looks;
   const [name, setName] = useState('');
+  const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
   const refresh = useCallback(() => {
     try {
       setSlots(readDraft());
       setLooks(personalLooks());
+      setLoaded(true);
       setError('');
-    } catch { setError('Could not open your outfits. Try again.'); }
+    } catch {
+      setLoaded(false);
+      setError('Could not open your outfits. Try again.');
+    }
   }, []);
   useFocusEffect(refresh);
   function apply(action: () => void) {
@@ -35,6 +40,7 @@ export default function Dress() {
       <Button label="Plan the week" onPress={() => router.push('/week')} />
     </View>
     {error && <View><Text accessibilityRole="alert">{error}</Text><Button label="Retry" onPress={refresh} /></View>}
+    {loaded && <>
     <View style={ui.canvas}><PersonalCanvas base={state.base} slots={slots} /></View>
     <View style={ui.row}>{(['Mannequin','Silhouette'] as const).map(base =>
       <Button key={base} label={base} selected={state.base === base}
@@ -58,6 +64,7 @@ export default function Dress() {
       <Button label={look.name} onPress={() => apply(() => openPersonalLook(look.id))} />
       {look.blockers.length > 0 && <Text>{blockerText(look)}</Text>}
     </View>)}
+    </>}
     <Button label="Try sample wardrobe" onPress={() => router.push('/sample')} />
   </ScrollView>;
 }

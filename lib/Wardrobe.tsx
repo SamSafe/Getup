@@ -16,7 +16,7 @@ export function WardrobeProvider({children}: {children: ReactNode}) {
       current.current = restore(read());
       setState(current.current);
       setError('');
-    } catch { setError('Could not read the sample wardrobe on this device.'); }
+    } catch { setError('Could not open your wardrobe settings and weekly plan.'); }
   }
   useEffect(load, []);
   function update(change: (value: Sample) => Sample) {

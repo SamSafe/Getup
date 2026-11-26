@@ -37,6 +37,7 @@ function GarmentTile({item, onWear, onStatus}: {
 export default function Closet() {
   const [items, setItems] = useState<Garment[] | null>(null);
   const [filter, setFilter] = useState<Filter>('All');
+  const [statusFilter, setStatusFilter] = useState<Status | 'Any status'>('Any status');
   const [category, setCategory] = useState<Category | null>(null);
   const [preview, setPreview] = useState<File | null>(null);
   const owned = useRef<File | null>(null);
@@ -118,7 +119,8 @@ export default function Closet() {
     } catch { setMessage('Could not save this garment. Check free space and try again.'); }
   }
 
-  const visible = (items ?? []).filter(item => filter === 'All' || item.category === filter);
+  const visible = (items ?? []).filter(item => (filter === 'All' || item.category === filter) &&
+    (statusFilter === 'Any status' || item.status === statusFilter));
   return <>
     <Stack.Screen options={{headerTitle: 'My closet'}} />
     <FlatList data={preview ? [] : visible} numColumns={2} keyExtractor={item => item.id}
@@ -146,8 +148,11 @@ export default function Closet() {
           </View>}
           <View style={ui.row}>{(['All', ...categories] as const).map(c =>
             <Button key={c} label={c} selected={filter === c} onPress={() => setFilter(c)} />)}</View>
+          <View style={ui.row}>{(['Any status', ...statuses] as const).map(status =>
+            <Button key={status} label={status} selected={statusFilter === status}
+              onPress={() => setStatusFilter(status)} />)}</View>
           {visible.length === 0 && <Text>{items.length === 0
-            ? 'Add a photo of one piece of clothing to start your closet.' : 'No garments of this type yet.'}</Text>}
+            ? 'Add a photo of one piece of clothing to start your closet.' : 'No garments match these filters.'}</Text>}
         </>}
       </View>} />
   </>;
