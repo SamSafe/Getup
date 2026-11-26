@@ -2,11 +2,11 @@
 
 > *getup (n.)* — an outfit, especially a striking or unusual one.
 
-Getup is an iPhone and Android outfit planner. See how the clothes you own look together. Start with a neutral mannequin, or switch to a simple silhouette. Add photos of individual garments, pick their type and save the cutouts to your closet. Tap a garment to place it on the mannequin, then tap another of the same type to swap. Save a combination you like and assign it to a day.
+Getup is an iPhone and Android outfit planner. See how the clothes you own look together. Start with a neutral mannequin, or switch to a simple silhouette. Add photos of individual garments, pick their type and save the photos to your closet. Tap a garment to place it on the mannequin, then tap another of the same type to swap. Save a combination you like and assign it to a day.
 
 ## Status
 
-The sample wardrobe is runnable. Switch between two tops on the mannequin or silhouette, save a named outfit, then open **Plan the week** to assign it to a date. The sample draft, saved looks and weekly plan persist on your phone. Open **My closet** to take or choose a garment photo, review it, choose a clothing type and save. The personal closet keeps a local copy and supports filtering by type. This release shows the original background. Dressing and weekly planning currently use the sample wardrobe. The [prototype brief](docs/PROTOTYPE.md) describes the intended full flow.
+From **Dress**, open **My closet**, choose a photo and tap **Save and wear**. Selecting another garment of the same type replaces that layer. Save a named outfit, then open **Plan the week** to assign it to a day. Your draft, saved combinations and plan persist locally. **Try sample wardrobe** provides two example tops; earlier sample plans remain available. Imported photos currently keep their original backgrounds. The [prototype brief](docs/PROTOTYPE.md) describes the intended full flow.
 
 ## Try it on your phone
 
@@ -21,11 +21,11 @@ Install the matching Expo Go version on your phone. Connect the phone and develo
 
 ## The core idea in one loop
 
-1. **Capture** a clothing item → auto-remove background → save to your closet with a tag.
+1. **Capture** a clothing item → review photo → save to your closet with a tag.
 2. **Dress** — tap garment thumbnails to swap layers on the mannequin.
 3. **Plan** — save the combo as an outfit and assign it to a day.
 
-In Saved outfits, **Ready now** shows the looks you can put on with the clothes you have to hand. Mark a garment **In wash** or **Away** once and every look that uses it updates.
+The planned **Ready now** filter will show the looks you can put on with the clothes you have to hand. Garment status will allow one laundry update to affect every look that uses the piece.
 
 ## Key decisions (the short version)
 

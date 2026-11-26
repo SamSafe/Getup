@@ -75,11 +75,11 @@ PlannedDay
 
 ### Sample build storage
 
-The sample wardrobe stores a single versioned record under `getup.sample.v1` using SQLite key-value storage on the phone. It contains sample choices and calendar dates. Read and write errors are shown to the wearer. Personal garments now use a separate SQLite database and an app-owned image directory. The sample wardrobe and weekly plans retain their existing format.
+The sample wardrobe stores a single versioned record under `getup.sample.v1` using SQLite key-value storage on the phone. It contains sample choices and calendar dates. Read and write errors are shown to the wearer. Personal garments now use a separate SQLite database and an app-owned image directory. Version 2 retains the existing storage key. Numeric day assignments refer to saved sample looks; personal assignments use a personal: prefix followed by the SQLite outfit ID. Version 1 records upgrade on read.
 
 ### Current capture implementation
 
-Camera and library picks share one review screen. The native image manipulator prepares a JPEG preview with a 1600-pixel decode bound on each dimension. Save copies the reviewed image to the app's documents directory and inserts the generated ID and category in SQLite. The ID resolves to a filename relative to that directory. Failed inserts discard the copy; opening the database after an interrupted save removes unreferenced garment files. Cancel discards the prepared preview. A missing saved file has a visible placeholder. Background segmentation and personal outfit references are later increments.
+Camera and library picks share one review screen. The native image manipulator prepares a JPEG preview with a 1600-pixel decode bound on each dimension. Save copies the reviewed image to the app's documents directory and inserts the generated ID and category in SQLite. The ID resolves to a filename relative to that directory. Failed inserts discard the copy; opening the database after an interrupted save removes unreferenced garment files. Cancel discards the prepared preview. A missing saved file has a visible placeholder. Save and wear inserts the garment and replaces the matching draft slot in one transaction. Saving a personal outfit snapshots the draft slots; reopening it copies them back into the draft. Garment files are shared by reference. Background segmentation remains planned.
 
 ### Persistence contract for personal outfits
 
