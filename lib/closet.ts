@@ -68,10 +68,14 @@ export function saveGarment(preview: File, category: Category): Garment {
   return {id, category, status: 'Available'};
 }
 
-export function setGarmentStatus(id: string, status: Status) {
+export function setGarmentStatuses(changes: Pick<Garment, 'id' | 'status'>[]) {
   const db = openCloset();
-  if (status === 'Available') db.runSync(markAvailable, id);
-  else db.runSync(markAbsent, id, status);
+  db.withTransactionSync(() => {
+    for (const {id, status} of changes) {
+      if (status === 'Available') db.runSync(markAvailable, id);
+      else db.runSync(markAbsent, id, status);
+    }
+  });
 }
 
 export function wearGarment(item: Garment) {
