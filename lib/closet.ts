@@ -3,6 +3,8 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
 import { commitImport, createCloset, type Category, type Garment } from './garments';
 
+import { loadSlots, outfitSchema, snapshotSlots, wearSlot, type PersonalLook, type Slot } from './outfits';
+
 const directory = new Directory(Paths.document, 'garments');
 let database: SQLiteDatabase | undefined;
 
@@ -10,7 +12,9 @@ function openCloset() {
   if (database) return database;
   const db = openDatabaseSync('personal-closet.db');
   try {
+    db.execSync('PRAGMA foreign_keys = ON');
     db.execSync(createCloset);
+    db.execSync(outfitSchema);
     directory.create({idempotent: true, intermediates: true});
     const ids = new Set(db.getAllSync<{id: string}>('SELECT id FROM garments').map(row => row.id));
     // Recover a copy left between copying the preview and inserting its row.
@@ -55,4 +59,37 @@ export function saveGarment(preview: File, category: Category): Garment {
     discardCopy: () => { if (destination.exists) destination.delete(); },
   });
   return {id, category};
+}
+
+export function wearGarment(item: Garment) {
+  openCloset().runSync(wearSlot, item.category, item.id);
+}
+
+export function removeSlot(category: Category) {
+  openCloset().runSync('DELETE FROM draft_slots WHERE category = ?', category);
+}
+
+export function readDraft() {
+  return openCloset().getAllSync<Slot>('SELECT category, garment_id AS id FROM draft_slots');
+}
+
+export function personalLooks() {
+  return openCloset().getAllSync<PersonalLook>('SELECT id, name FROM outfits ORDER BY id DESC');
+}
+
+export function savePersonalLook(name: string) {
+  const db = openCloset();
+  db.withTransactionSync(() => {
+    const row = db.runSync('INSERT INTO outfits(name) VALUES (?)', name.trim() || 'My outfit');
+    const slots = db.runSync(snapshotSlots, row.lastInsertRowId);
+    if (!slots.changes) throw new Error('Choose a garment before saving.');
+  });
+}
+
+export function openPersonalLook(id: number) {
+  const db = openCloset();
+  db.withTransactionSync(() => {
+    db.runSync('DELETE FROM draft_slots');
+    if (!db.runSync(loadSlots, id).changes) throw new Error('This outfit is unavailable.');
+  });
 }
