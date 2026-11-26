@@ -16,6 +16,8 @@ export default function Dress() {
   const [readyOnly, setReadyOnly] = useState(true);
   const visible = readyOnly ? looks.filter(look => !look.blockers.length) : looks;
   const [name, setName] = useState('');
+  const [lastSaved, setLastSaved] = useState<number | null>(null);
+  const saved = looks.find(look => look.id === lastSaved);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
   const refresh = useCallback(() => {
@@ -51,8 +53,11 @@ export default function Dress() {
         onPress={() => apply(() => removeSlot(slot.category))} />)}</View>
       <TextInput accessibilityLabel="Outfit name" placeholder="My outfit" value={name}
         onChangeText={setName} maxLength={80} style={ui.button} />
-      <Button label="Save outfit" onPress={() => apply(() => { savePersonalLook(name); setName(''); })} />
+      <Button label="Save outfit" onPress={() => apply(() => { setLastSaved(savePersonalLook(name)); setName(''); })} />
     </>}
+    {saved && <Button label={'Plan a day for ' + saved.name} onPress={() => router.push({
+      pathname: '/week', params: {outfit: 'personal:' + saved.id}
+    })} />}
     {looks.length > 0 && <>
       <Text style={ui.heading}>Saved outfits</Text>
       <View style={ui.row}>

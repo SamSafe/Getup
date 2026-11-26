@@ -26,7 +26,7 @@ Goal: the full core loop works end to end, even if rough.
 - [x] Capture or import, review the original photo, choose a category and save to the personal closet.
 - [x] Personal closet browser, filterable by category.
 - [x] Dress home: open on a bundled mannequin with a silhouette option. Tap a garment to replace its layer.
-- [ ] Save outfit (name + thumbnail).
+- [x] Save outfit with a name and a thumbnail rendered from its saved layers.
 - [x] Outfit availability: garment status, Ready now and All saved views, same-type swap, batch return and Undo.
 - [x] Calendar: assign an outfit to a day, view planned days.
 

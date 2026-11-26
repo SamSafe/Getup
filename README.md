@@ -6,7 +6,7 @@ Getup is an iPhone and Android outfit planner. See how the clothes you own look 
 
 ## Status
 
-From **Dress**, open **My closet**, choose a photo and tap **Save and wear**. Selecting another garment of the same type replaces that layer. Save a named outfit, then open **Plan the week** to assign it to a day. Your draft, saved combinations and plan persist locally. **Try sample wardrobe** provides two example tops; earlier sample plans remain available. Imported photos currently keep their original backgrounds. The [prototype brief](docs/PROTOTYPE.md) describes the intended full flow.
+From **Dress**, open **My closet**, choose a photo and tap **Save and wear**. Selecting another garment of the same type replaces that layer. Save a named outfit, then tap **Plan a day** to choose its date. Selecting an occupied date asks you to confirm the replacement. Saved outfits and planned days show a thumbnail of the combination. Your draft, saved combinations and plan persist locally. **Try sample wardrobe** provides two example tops; earlier sample plans remain available. Imported photos currently keep their original backgrounds. The [prototype brief](docs/PROTOTYPE.md) describes the intended full flow.
 
 ## Try it on your phone
 

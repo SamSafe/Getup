@@ -96,11 +96,14 @@ export function personalLooks() {
 
 export function savePersonalLook(name: string) {
   const db = openCloset();
+  let savedId = 0;
   db.withTransactionSync(() => {
     const row = db.runSync('INSERT INTO outfits(name) VALUES (?)', name.trim() || 'My outfit');
     const slots = db.runSync(snapshotSlots, row.lastInsertRowId);
     if (!slots.changes) throw new Error('Choose a garment before saving.');
+    savedId = row.lastInsertRowId;
   });
+  return savedId;
 }
 
 export function openPersonalLook(id: number) {
