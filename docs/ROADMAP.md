@@ -3,15 +3,19 @@
 Phased so the riskiest assumption (is dressing the avatar *fun*?) is tested as early
 as possible, with native/infra work deferred until the loop is proven.
 
-## Delivery order
+## Next milestones after the November 26 audit
 
-1. Ship a permission-free sample dressing screen on iPhone and Android.
-2. Keep named sample looks and a weekly plan across restarts. The week starts Monday; previous, next and current-week controls move by calendar weeks. Select a day to assign, replace or clear one saved look. The same outfit can appear on multiple dates. Leaving the chooser without selecting keeps the existing plan. Crossing a month, year or daylight-saving boundary must preserve local calendar dates.
-3. Add a separate personal closet with durable photo import, category selection and original-photo review. Keep sample records distinguishable when introducing personal items.
-4. Add garment availability, Ready now, and current blocker details on upcoming plans. Test the full first-session loop before investing in native segmentation.
-5. Add real cutouts, then test on physical phones before broadening the wardrobe editor. Measure first-session completion with the study in the prototype brief.
+Reviewed implementation `5edbef9`. TypeScript, all 14 Node tests (America/Edmonton), and iOS and Android Metro exports passed locally. The tests exercise SQLite, state restoration, calendar arithmetic and filtering. Physical capture, screen-reader navigation and offline relaunch of an installed build remain unverified.
 
-The weekly planner pulls a small part of the calendar milestone forward so the first sample build can answer “what will I wear this week?” The personal closet and study remain release gates.
+| Order | Finding and evidence | Next change and acceptance check |
+|---|---|---|
+| 1. Isolate recovery | The root layout wraps every route in `WardrobeProvider`. If the settings and calendar record fails to restore, the provider renders only Retry. Even a healthy personal closet becomes unreachable. | In a focused commit, keep personal capture and dressing reachable with a temporary base preference. Preserve the unreadable record and disable writes that depend on it until recovery. Inject malformed, newer-version and transiently unreadable records. Verify closet access, byte-for-byte preservation, and recovery after a successful retry. |
+| 2. Repair a garment photo | The closet shows “Photo unavailable” after an image error. Importing a replacement creates a new garment ID, while saved outfits still reference the old one. Readiness uses laundry status alone. | Add a repair action for the existing garment. Stage and review the replacement before committing it. In a disposable wardrobe, remove one photo shared by two outfits. Verify that cancel and failed saves keep the old record and that a successful repair restores both previews and their planned dates after restart. |
+| 3. Run the phone acceptance pass | CI exports bundles. Picker permissions, camera interruption, touch targets and cold launch require runtime checks. Outfit buttons expose only their supplied label, so two identically named looks can sound identical even when their thumbnails differ. | Use one iPhone and one Android phone. Run the capture and planning scenario below, then test a blocked outfit, a swap, batch laundry return and Undo. Repeat same-name selection using VoiceOver and TalkBack. Test offline cold launch with an installed build that embeds its bundle. Record device, OS, commit and first failing step. Fix each reproducible blocker in a separate commit and repeat that step. |
+| 4. Observe first use | The repository contains a study script but no participant results. We do not yet know whether capture, choosing pieces or the rectangular photo is the main source of friction. | Use the five-person task in the [prototype brief](PROTOTYPE.md). Record completion, first hesitation and whether each person adds a garment. The existing targets are four of five planning unaided and three of five adding a piece. If either target is missed, revise the step where people stalled and repeat it. |
+| 5. Decide the cutout scope | The current import path saves a JPEG and the renderer resolves garment IDs to JPG files. Transparent cutouts require storage and rendering work as well as segmentation. | If originals obscure comparisons, run a narrow feasibility test on both phones with flat, patterned and low-contrast garments. Compare edges, capture-to-preview time and offline fallback. If acceptable, split implementation into format-aware storage with legacy JPEG coverage, platform adapters, then review with Keep original. |
+
+Device availability is the dependency for milestones 3 and 4. Start booking the phone pass while implementing the two recovery fixes. Defer a calendar schema migration until a specific need, such as safe deletion across linked outfits and dates, justifies migrating existing plans.
 
 ## Phase 0 — Skeleton (runs in Expo Go)
 
@@ -49,7 +53,7 @@ Goal: the avatar feels personal; dressing feels intentional.
 
 - [ ] Per-item anchor/offset nudging so layers sit naturally.
 - [ ] Richer tagging (color auto-detect, season, occasion) and smarter closet filters.
-- [ ] Outfit thumbnails and a nicer outfit library.
+- [ ] Review outfit library navigation with a larger wardrobe during device testing. Saved thumbnails are already available.
 
 ## Phase 3 — Polish & ship
 
