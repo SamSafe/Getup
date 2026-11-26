@@ -22,6 +22,10 @@ export const outfitSchema = `
     FOREIGN KEY (category, garment_id) REFERENCES garments(category, id)
   );`;
 
+export const insertAvailableSlot = `INSERT INTO outfit_slots(outfit_id, category, garment_id)
+  SELECT ?, g.category, g.id FROM garments g WHERE g.category = ? AND g.id = ?
+  AND NOT EXISTS (SELECT 1 FROM garment_absences a WHERE a.garment_id = g.id)`;
+
 export const wearSlot = `INSERT INTO draft_slots(category, garment_id) VALUES (?, ?)
   ON CONFLICT(category) DO UPDATE SET garment_id = excluded.garment_id`;
 export const snapshotSlots = `INSERT INTO outfit_slots(outfit_id, category, garment_id)

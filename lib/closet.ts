@@ -3,7 +3,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
 import { commitImport, createCloset, type Category, type Garment } from './garments';
 
-import { loadSlots, outfitSchema, snapshotSlots, wearSlot, type Slot } from './outfits';
+import { insertAvailableSlot, loadSlots, outfitSchema, snapshotSlots, wearSlot, type Slot } from './outfits';
 
 import { availabilitySchema, closetInventory, groupLooks, lookAvailability, markAbsent, markAvailable,
   type LookRow, type Status } from './availability';
@@ -108,5 +108,24 @@ export function openPersonalLook(id: number) {
   db.withTransactionSync(() => {
     db.runSync('DELETE FROM draft_slots');
     if (!db.runSync(loadSlots, id).changes) throw new Error('This outfit is unavailable.');
+  });
+}
+
+export function readLookSlots(id: number) {
+  return openCloset().getAllSync<Garment>(`SELECT s.category, s.garment_id AS id,
+    coalesce(a.status, 'Available') AS status FROM outfit_slots s
+    LEFT JOIN garment_absences a ON a.garment_id = s.garment_id WHERE s.outfit_id = ?
+    ORDER BY s.category`, id);
+}
+
+export function saveAvailableLook(name: string, slots: Slot[]) {
+  const db = openCloset();
+  if (!slots.length) throw new Error('Choose at least one piece.');
+  db.withTransactionSync(() => {
+    const outfit = db.runSync('INSERT INTO outfits(name) VALUES (?)', name.trim() || 'My outfit');
+    for (const slot of slots) {
+      const saved = db.runSync(insertAvailableSlot, outfit.lastInsertRowId, slot.category, slot.id);
+      if (!saved.changes) throw new Error('A piece is unavailable.');
+    }
   });
 }

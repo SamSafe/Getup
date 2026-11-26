@@ -25,7 +25,7 @@ Install the matching Expo Go version on your phone. Connect the phone and develo
 2. **Dress** — tap garment thumbnails to swap layers on the mannequin.
 3. **Plan** — save the combo as an outfit and assign it to a day.
 
-In **My closet**, tap a garment's status to mark it **In wash** or **Away**. **Ready now** shows outfits you can wear. **All saved** shows which pieces are missing. Today and future planned days show the same details. Tap **Back in closet** when the garment returns.
+In **My closet**, tap a garment's status to mark it **In wash** or **Away**. **Ready now** shows outfits you can wear. **All saved** shows which pieces are missing. Today and future planned days show the same details. Tap **Back in closet** when the garment returns, or select several pieces under **In wash** to return a load together. From a blocked look under **All saved**, tap **Find replacements**, preview available pieces of the same type and save the combination as a new outfit.
 
 ## Key decisions (the short version)
 

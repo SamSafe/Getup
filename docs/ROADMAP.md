@@ -15,7 +15,7 @@ The weekly planner pulls a small part of the calendar milestone forward so the f
 
 ## Phase 0 — Skeleton (runs in Expo Go)
 
-Implemented sample scope: Dress, save and reopen a sample look, and assign, replace or clear it on any day of a navigable week. The personal closet now supports camera and library input, review, category filters and durable storage. Imported pieces now layer on the mannequin, personal combinations can be saved and reopened, and the week planner supports both personal and sample outfits. Garment status, Undo, Ready now, All saved and current blockers on upcoming dates are implemented. Batch return and guided swaps remain open. Physical-device acceptance and the first-session study remain open. On one iPhone and one Android phone, swap tops, save an outfit, plan it for tomorrow, close and reopen the app, and confirm the plan persists. For the capture milestone, also exercise photo permission denial, library import and offline reopening on each phone.
+Implemented sample scope: Dress, save and reopen a sample look, and assign, replace or clear it on any day of a navigable week. The personal closet now supports camera and library input, review, category filters and durable storage. Imported pieces now layer on the mannequin, personal combinations can be saved and reopened, and the week planner supports both personal and sample outfits. Garment status, Undo, Ready now, All saved and current blockers on upcoming dates are implemented. The In wash filter supports batch return and Undo. Blocked looks offer same-type replacements, a mannequin preview and Save as new. Physical-device acceptance and the first-session study remain open. On one iPhone and one Android phone, swap tops, save an outfit, plan it for tomorrow, close and reopen the app, and confirm the plan persists. For the capture milestone, also exercise photo permission denial, library import and offline reopening on each phone.
 
 **Device acceptance for this increment:** On each phone, deny the camera request and import a shirt from the library. Cancel once and confirm the count stays the same. Save it as Tops, restart offline and open the Tops filter. Verify the image loads, the library original is intact and the sample outfits still open. Then grant camera access and repeat with a photo taken inside Getup. Wear two different categories, save the combination, swap one piece and reopen the saved look. Assign it to tomorrow, restart, and verify the original pairing and date.
 
@@ -27,7 +27,7 @@ Goal: the full core loop works end to end, even if rough.
 - [x] Personal closet browser, filterable by category.
 - [x] Dress home: open on a bundled mannequin with a silhouette option. Tap a garment to replace its layer.
 - [ ] Save outfit (name + thumbnail).
-- [ ] Outfit availability: garment status, Ready now and All saved views, same-type swap, batch return and Undo.
+- [x] Outfit availability: garment status, Ready now and All saved views, same-type swap, batch return and Undo.
 - [x] Calendar: assign an outfit to a day, view planned days.
 
 **Exit criteria:** pass the six steps and first-session decision rule in the [prototype brief](PROTOTYPE.md). Start with two sample tops on a neutral mannequin; finish with a personal outfit that survives a restart on the chosen date.

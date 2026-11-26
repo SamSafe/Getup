@@ -62,7 +62,12 @@ export default function Dress() {
     </>}
     {visible.map(look => <View key={look.id}>
       <Button label={look.name} onPress={() => apply(() => openPersonalLook(look.id))} />
-      {look.blockers.length > 0 && <Text>{blockerText(look)}</Text>}
+      {look.blockers.length > 0 && <>
+        <Text>{blockerText(look)}</Text>
+        <Button label="Find replacements" onPress={() => router.push({
+          pathname: '/swap', params: {lookId: String(look.id)}
+        })} />
+      </>}
     </View>)}
     </>}
     <Button label="Try sample wardrobe" onPress={() => router.push('/sample')} />
