@@ -45,6 +45,7 @@ export default function Closet() {
   const owned = useRef<File | null>(null);
   const mounted = useRef(false);
   const picking = useRef(false);
+  const [sourceUsed, setSourceUsed] = useState<'library' | 'camera'>('library');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -97,9 +98,12 @@ export default function Closet() {
       if (result.canceled || !mounted.current) return;
       const file = await preparePreview(result.assets[0].uri);
       if (!mounted.current) { discardPreview(file); return; }
+      const previous = owned.current;
       owned.current = file;
       setPreview(file);
-      setCategory(filter === 'All' ? null : filter);
+      setSourceUsed(source);
+      if (!previous) setCategory(filter === 'All' ? null : filter);
+      if (previous?.uri !== file.uri) discardPreview(previous);
     } catch {
       if (mounted.current) setMessage('Could not open that photo. Try the library or choose another image.');
     } finally {
@@ -149,8 +153,14 @@ export default function Closet() {
           <Text>Original photo · choose a clothing type</Text>
           <View style={ui.row}>{categories.map(c =>
             <Button key={c} label={c} selected={category === c} onPress={() => setCategory(c)} />)}</View>
-          {category && <Button label="Save and wear" onPress={save} />}
-          <Button label="Cancel" onPress={() => { clearPreview(); setMessage(''); }} />
+          {busy ? <Text>Opening photo…</Text> : <>
+            {category && <Button label="Save and wear" onPress={save} />}
+            <View style={ui.row}>
+              {sourceUsed === 'camera' && <Button label="Retake photo" onPress={() => void pick('camera')} />}
+              <Button label="Choose another photo" onPress={() => void pick('library')} />
+              <Button label="Cancel" onPress={() => { clearPreview(); setMessage(''); }} />
+            </View>
+          </>}
         </> : items === null ? <Button label="Reload closet" onPress={reload} /> : <>
           {busy ? <Text>Opening photo…</Text> : <View style={ui.row}>
             <Button label="Choose photo" onPress={() => void pick('library')} />
