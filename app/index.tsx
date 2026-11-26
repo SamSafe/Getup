@@ -7,7 +7,7 @@ import { PersonalCanvas } from '../components/PersonalCanvas';
 import { OutfitButton } from '../components/OutfitButton';
 import { Button, ui } from '../components/ui';
 import { listGarments, wearGarment, openPersonalLook, personalLooks, readDraft, removeSlot, savePersonalLook } from '../lib/closet';
-import type { Slot } from '../lib/outfits';
+import { samePieces, type Slot } from '../lib/outfits';
 import { blockerText, type PersonalLook } from '../lib/availability';
 import { useWardrobe } from '../lib/Wardrobe';
 
@@ -20,7 +20,7 @@ export default function Dress() {
   const visible = readyOnly ? looks.filter(look => !look.blockers.length) : looks;
   const [name, setName] = useState('');
   const [lastSaved, setLastSaved] = useState<number | null>(null);
-  const saved = looks.find(look => look.id === lastSaved);
+  const saved = looks.find(look => look.id === lastSaved && samePieces(look.slots, slots));
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState('');
   const refresh = useCallback(() => {

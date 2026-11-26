@@ -3,6 +3,11 @@ import type { Category } from './garments';
 export type Slot = {category: Category; id: string};
 
 
+export function samePieces(left: Slot[], right: Slot[]) {
+  return left.length === right.length && left.every(piece =>
+    right.some(other => other.category === piece.category && other.id === piece.id));
+}
+
 export const outfitSchema = `
   CREATE UNIQUE INDEX IF NOT EXISTS garment_category_key ON garments (category, id);
   CREATE TABLE IF NOT EXISTS draft_slots (

@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCloset } from '../lib/garments.ts';
-import { outfitSchema, wearSlot, snapshotSlots, loadSlots } from '../lib/outfits.ts';
+import { samePieces, outfitSchema, wearSlot, snapshotSlots, loadSlots } from '../lib/outfits.ts';
 
 test('swapping a slot preserves other garments and leaves the saved outfit intact', () => {
   const db = new DatabaseSync(':memory:');
@@ -25,4 +25,12 @@ test('swapping a slot preserves other garments and leaves the saved outfit intac
     db.prepare(loadSlots).run(1);
     assert.deepEqual(read(), ['jeans','tee']);
   } finally { db.close(); }
+});
+
+test('the planning shortcut matches the saved combination regardless of slot order', () => {
+  const top = {category:'Tops', id:'shirt'};
+  const shoes = {category:'Shoes', id:'boots'};
+  assert.equal(samePieces([top, shoes], [shoes, top]), true);
+  assert.equal(samePieces([top], [top, shoes]), false);
+  assert.equal(samePieces([top], [{...top, id:'tee'}]), false);
 });

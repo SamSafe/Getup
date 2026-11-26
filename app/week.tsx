@@ -75,9 +75,10 @@ export default function Week() {
             : target ? 'Plan here' : 'Choose outfit'} selected={selected === key} onPress={chooseDay} />
           : <Text>Unplanned</Text>}
         {key >= today && look?.blockers ? <Text>Currently unavailable: {look.blockers}</Text> : null}
-        {selected === key && <View style={ui.row}>
+        {selected === key && <View style={{gap:8}}>
           {target ? <Button label={look?.id === target.id ? 'Keep this outfit' : 'Replace with ' + target.name}
-            onPress={() => assign(key, target.id)} /> : choices.map(item => <Button key={item.id} label={key >= today && item.blockers ? item.name + ' (' + item.blockers + ')' : item.name}
+            onPress={() => assign(key, target.id)} /> : choices.map(item => <OutfitButton key={item.id} base={state.base} preview={item.preview}
+            label={key >= today && item.blockers ? item.name + ' (' + item.blockers + ')' : item.name}
             selected={item.id === look?.id} onPress={() => assign(key,item.id)} />)}
           {!target && state.days[key] != null && <Button label="Clear day" onPress={() => assign(key,null)} />}
           <Button label="Cancel" onPress={() => setSelected(null)} />
