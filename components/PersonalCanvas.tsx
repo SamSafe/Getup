@@ -12,9 +12,9 @@ const layers: [Category, number, number, number, number][] = [
   ['Headwear', 86, 3, 48, 32], ['Accessories', 104, 70, 42, 50],
 ];
 
-export function PersonalCanvas({slots,base}: {slots: Slot[]; base: Base}) {
+export function PersonalCanvas({slots,base,height}: {slots: Slot[]; base: Base; height?: number}) {
   const label = [base,...slots.map(slot => slot.category)].join(', ');
-  return <Canvas base={base} label={label}>
+  return <Canvas base={base} height={height} label={label}>
     {layers.map(([category,x,y,width,height]) => {
       const item = slots.find(slot => slot.category === category);
       return item && <Image key={category} href={{uri: garmentUri(item.id)}}

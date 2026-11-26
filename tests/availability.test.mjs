@@ -22,6 +22,9 @@ test('existing outfits reflect shared laundry and independent blockers', t => {
   assert.deepEqual(blockers(), [[{category:'Shoes',status:'Away'}, {category:'Tops',status:'In wash'}],
     [{category:'Tops',status:'In wash'}]]);
   db.prepare(markAvailable).run('shirt');
+  const [dinner, office] = groupLooks(db.prepare(lookAvailability).all());
+  assert.deepEqual(dinner.slots, [{category:'Shoes',id:'boots'}, {category:'Tops',id:'shirt'}]);
+  assert.deepEqual(office.slots, [{category:'Tops',id:'shirt'}]);
   assert.deepEqual(blockers(), [[{category:'Shoes',status:'Away'}], []]);
   db.prepare(markAbsent).run('boots','In wash');
   assert.deepEqual(blockers()[0], [{category:'Shoes',status:'In wash'}]);

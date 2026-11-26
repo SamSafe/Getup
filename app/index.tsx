@@ -2,6 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { PersonalCanvas } from '../components/PersonalCanvas';
+import { OutfitButton } from '../components/OutfitButton';
 import { Button, ui } from '../components/ui';
 import { openPersonalLook, personalLooks, readDraft, removeSlot, savePersonalLook } from '../lib/closet';
 import type { Slot } from '../lib/outfits';
@@ -61,7 +62,7 @@ export default function Dress() {
       {visible.length === 0 && <Text>None ready right now. Open All saved to see which pieces are missing.</Text>}
     </>}
     {visible.map(look => <View key={look.id}>
-      <Button label={look.name} onPress={() => apply(() => openPersonalLook(look.id))} />
+      <OutfitButton base={state.base} preview={look} label={look.name} onPress={() => apply(() => openPersonalLook(look.id))} />
       {look.blockers.length > 0 && <>
         <Text>{blockerText(look)}</Text>
         <Button label="Find replacements" onPress={() => router.push({

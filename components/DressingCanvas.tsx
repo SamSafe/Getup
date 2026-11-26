@@ -3,9 +3,9 @@ import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
 
 import { tops, type Top, type Base } from '../lib/sample';
 
-export function Canvas({base, label, children}: {base: Base; label: string; children: ReactNode}) {
+export function Canvas({base, label, children, height = 280}: {height?: number; base: Base; label: string; children: ReactNode}) {
   const skin = base === 'Silhouette' ? '#514e49' : '#d6b99d';
-  return <Svg viewBox="0 0 220 280" width="100%" height={280}
+  return <Svg viewBox="0 0 220 280" width="100%" height={height}
     accessibilityLabel={label}>
     <Ellipse cx="110" cy="265" rx="54" ry="5" fill="#d4cfbf" />
     <G fill={skin}>
@@ -17,8 +17,8 @@ export function Canvas({base, label, children}: {base: Base; label: string; chil
   </Svg>;
 }
 
-export function DressingCanvas({top, base}: {top: Top; base: Base}) {
-  return <Canvas base={base} label={`${base} wearing the ${tops[top]}, denim and tan shoes`}>
+export function DressingCanvas({top, base, height}: {top: Top; base: Base; height?: number}) {
+  return <Canvas base={base} height={height} label={`${base} wearing the ${tops[top]}, denim and tan shoes`}>
     <Path fill="#344959" d="M87 130h46l7 121h-21l-9-78-9 78H80z" />
     <Path stroke="#758089" fill="none" d="M88 141q10 1 12-9m20 0q2 10 13 9m-23-4v27" />
     {top === 'shirt' ? <G>

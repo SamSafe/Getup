@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { DressingCanvas } from '../components/DressingCanvas';
+import { OutfitButton } from '../components/OutfitButton';
 import { Button, ui } from '../components/ui';
 
 import { saveLook, tops, type Top } from '../lib/sample';
@@ -27,7 +28,7 @@ export default function Dress() {
       onChangeText={setName} style={ui.button} />
     <Button label="Save outfit" onPress={() => { if (update(s => saveLook(s, name))) setName(''); }} />
     {looks.length > 0 && <Text style={ui.heading}>Saved outfits</Text>}
-    {looks.map(look => <Button key={look.id} label={look.name}
+    {looks.map(look => <OutfitButton key={look.id} base={base} preview={look} label={look.name}
       onPress={() => update(s => ({...s, top: look.top}))} />)}
   </ScrollView>;
 }
