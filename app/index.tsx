@@ -1,16 +1,19 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
+import { GarmentTray } from '../components/GarmentTray';
+import type { Garment } from '../lib/garments';
 import { PersonalCanvas } from '../components/PersonalCanvas';
 import { OutfitButton } from '../components/OutfitButton';
 import { Button, ui } from '../components/ui';
-import { openPersonalLook, personalLooks, readDraft, removeSlot, savePersonalLook } from '../lib/closet';
+import { listGarments, wearGarment, openPersonalLook, personalLooks, readDraft, removeSlot, savePersonalLook } from '../lib/closet';
 import type { Slot } from '../lib/outfits';
 import { blockerText, type PersonalLook } from '../lib/availability';
 import { useWardrobe } from '../lib/Wardrobe';
 
 export default function Dress() {
   const {state, update} = useWardrobe();
+  const [items, setItems] = useState<Garment[]>([]);
   const [slots, setSlots] = useState<Slot[]>([]);
   const [looks, setLooks] = useState<PersonalLook[]>([]);
   const [readyOnly, setReadyOnly] = useState(true);
@@ -22,6 +25,7 @@ export default function Dress() {
   const [error, setError] = useState('');
   const refresh = useCallback(() => {
     try {
+      setItems(listGarments());
       setSlots(readDraft());
       setLooks(personalLooks());
       setLoaded(true);
@@ -48,7 +52,14 @@ export default function Dress() {
     <View style={ui.row}>{(['Mannequin','Silhouette'] as const).map(base =>
       <Button key={base} label={base} selected={state.base === base}
         onPress={() => update(s => ({...s, base}))} />)}</View>
-    {slots.length === 0 ? <Text>Choose a garment from My closet to start an outfit.</Text> : <>
+    <GarmentTray items={items} slots={slots} onWear={item => {
+      try {
+        wearGarment(item);
+        setSlots(readDraft());
+        setError('');
+      } catch { setError('Could not wear this piece. Try again.'); }
+    }} />
+    {slots.length > 0 && <>
       <View style={ui.row}>{slots.map(slot => <Button key={slot.category} label={'Remove ' + slot.category}
         onPress={() => apply(() => removeSlot(slot.category))} />)}</View>
       <TextInput accessibilityLabel="Outfit name" placeholder="My outfit" value={name}
@@ -76,6 +87,6 @@ export default function Dress() {
       </>}
     </View>)}
     </>}
-    <Button label="Try sample wardrobe" onPress={() => router.push('/sample')} />
+    {(!loaded || items.length > 0) && <Button label="Try sample wardrobe" onPress={() => router.push('/sample')} />}
   </ScrollView>;
 }

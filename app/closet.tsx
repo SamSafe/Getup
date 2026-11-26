@@ -1,11 +1,11 @@
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as Picker from 'expo-image-picker';
 import type { File } from 'expo-file-system';
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, Image, Text, View } from 'react-native';
 import { Button, ui } from '../components/ui';
 import { garmentUri, listGarments, preparePreview, saveGarment, setGarmentStatuses, wearGarment } from '../lib/closet';
-import { categories, type Category, type Garment } from '../lib/garments';
+import { categories, closetCategory, type Category, type Garment } from '../lib/garments';
 
 import { statuses, type Status } from '../lib/availability';
 
@@ -36,8 +36,9 @@ function GarmentTile({item, onWear, onStatus, onSelect, selected}: {
 }
 
 export default function Closet() {
+  const params = useLocalSearchParams<{category?: string}>();
   const [items, setItems] = useState<Garment[] | null>(null);
-  const [filter, setFilter] = useState<Filter>('All');
+  const [filter, setFilter] = useState<Filter>(() => closetCategory(params.category));
   const [statusFilter, setStatusFilter] = useState<Status | 'Any status'>('Any status');
   const [category, setCategory] = useState<Category | null>(null);
   const [preview, setPreview] = useState<File | null>(null);

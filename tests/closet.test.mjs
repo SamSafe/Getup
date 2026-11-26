@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { categories, createCloset, commitImport } from '../lib/garments.ts';
+import { categories, closetCategory, createCloset, commitImport, wearableGarments } from '../lib/garments.ts';
 
 test('closet rows require a supported type and a unique id', () => {
   const db = new DatabaseSync(':memory:');
@@ -47,4 +47,15 @@ test('a saved garment keeps its id and type when the closet reopens', t => {
     const row = reopened.prepare('SELECT id, category FROM garments').get();
     assert.deepEqual({...row}, {id: 'shirt1', category: 'Tops'});
   } finally { reopened.close(); }
+});
+
+test('dressing tray preserves closet order and offers only available pieces of the chosen type', () => {
+  const items = [
+    {id:'boots',category:'Shoes',status:'Available'}, {id:'shirt',category:'Tops',status:'In wash'},
+    {id:'tee',category:'Tops',status:'Available'}, {id:'coat',category:'Outerwear',status:'Away'}
+  ];
+  assert.deepEqual(wearableGarments(items, 'All'), [items[0], items[2]]);
+  assert.deepEqual(wearableGarments(items, closetCategory('Tops')), [items[2]]);
+  assert.deepEqual(wearableGarments(items, 'Outerwear'), []);
+  for (const input of [undefined, 'Other', ['Tops']]) assert.equal(closetCategory(input), 'All');
 });
