@@ -1,10 +1,10 @@
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import * as Picker from 'expo-image-picker';
 import type { File } from 'expo-file-system';
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, Image, Text, View } from 'react-native';
 import { Button, ui } from '../components/ui';
-import { garmentUri, listGarments, preparePreview, saveGarment } from '../lib/closet';
+import { garmentUri, listGarments, preparePreview, saveGarment, wearGarment } from '../lib/closet';
 import { categories, type Category, type Garment } from '../lib/garments';
 
 type Filter = Category | 'All';
@@ -13,7 +13,7 @@ function discardPreview(file: File | null) {
   try { if (file?.exists) file.delete(); } catch {}
 }
 
-function GarmentTile({item}: {item: Garment}) {
+function GarmentTile({item, onWear}: {item: Garment; onWear: () => void}) {
   const [missing, setMissing] = useState(false);
   return <View style={{flex: 1, maxWidth:'50%', padding: 5}}>
     {missing ? <Text>Photo unavailable</Text> :
@@ -21,6 +21,7 @@ function GarmentTile({item}: {item: Garment}) {
         accessibilityLabel={item.category + ' garment'} onError={() => setMissing(true)}
         style={{height:140, backgroundColor:'#eee9dc', borderRadius:10}} />}
     <Text>{item.category}</Text>
+    {!missing && <Button label={'Wear ' + item.category} onPress={onWear} />}
   </View>;
 }
 
@@ -93,7 +94,7 @@ export default function Closet() {
       clearPreview();
       setItems(previous => [item, ...(previous ?? [])]);
       if (filter !== 'All') setFilter(category);
-      setMessage('Saved to your closet.');
+      router.dismissTo('/');
     } catch { setMessage('Could not save this garment. Check free space and try again.'); }
   }
 
@@ -101,7 +102,10 @@ export default function Closet() {
   return <>
     <Stack.Screen options={{headerTitle: 'My closet'}} />
     <FlatList data={preview ? [] : visible} numColumns={2} keyExtractor={item => item.id}
-      contentContainerStyle={ui.page} renderItem={({item}) => <GarmentTile item={item} />}
+      contentContainerStyle={ui.page} renderItem={({item}) => <GarmentTile item={item} onWear={() => {
+        try { wearGarment(item); router.dismissTo('/'); }
+        catch { setMessage('Could not wear this garment. Try again.'); }
+      }} />}
       ListHeaderComponent={<View style={{gap:12}}>
         <Text accessibilityRole="header" style={ui.title}>{preview ? 'Review garment' : 'My closet'}</Text>
         {message ? <Text accessibilityLiveRegion="polite">{message}</Text> : null}
@@ -111,7 +115,7 @@ export default function Closet() {
           <Text>Original photo · choose a clothing type</Text>
           <View style={ui.row}>{categories.map(c =>
             <Button key={c} label={c} selected={category === c} onPress={() => setCategory(c)} />)}</View>
-          {category && <Button label="Save garment" onPress={save} />}
+          {category && <Button label="Save and wear" onPress={save} />}
           <Button label="Cancel" onPress={() => { clearPreview(); setMessage(''); }} />
         </> : items === null ? <Button label="Reload closet" onPress={reload} /> : <>
           {busy ? <Text>Opening photo…</Text> : <View style={ui.row}>

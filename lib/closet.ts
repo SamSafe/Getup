@@ -55,7 +55,10 @@ export function saveGarment(preview: File, category: Category): Garment {
   const destination = new File(directory, id + '.jpg');
   commitImport({
     copyPreview: () => preview.copySync(destination),
-    record: () => { db.runSync('INSERT INTO garments (id, category) VALUES (?, ?)', id, category); },
+    record: () => db.withTransactionSync(() => {
+      db.runSync('INSERT INTO garments (id, category) VALUES (?, ?)', id, category);
+      db.runSync(wearSlot, category, id);
+    }),
     discardCopy: () => { if (destination.exists) destination.delete(); },
   });
   return {id, category};

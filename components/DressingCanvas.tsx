@@ -1,16 +1,24 @@
+import type { ReactNode } from 'react';
 import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
 
 import { tops, type Top, type Base } from '../lib/sample';
 
-export function DressingCanvas({ top, base }: { top: Top; base: Base }) {
+export function Canvas({base, label, children}: {base: Base; label: string; children: ReactNode}) {
   const skin = base === 'Silhouette' ? '#514e49' : '#d6b99d';
   return <Svg viewBox="0 0 220 280" width="100%" height={280}
-    accessibilityLabel={`${base} wearing the ${tops[top]}, denim and tan shoes`}>
+    accessibilityLabel={label}>
     <Ellipse cx="110" cy="265" rx="54" ry="5" fill="#d4cfbf" />
     <G fill={skin}>
       <Circle cx="110" cy="32" r="18" />
       <Path d="M100 46h20v14l20 8 22 67q2 10-5 12-6 1-9-8l-18-45-4 68H94l-4-68-18 45q-3 9-9 8-7-2-5-12l22-67 20-8z" />
+      <Path d="M94 147h32l9 111h-13l-12-85-12 85H85z" />
     </G>
+    {children}
+  </Svg>;
+}
+
+export function DressingCanvas({top, base}: {top: Top; base: Base}) {
+  return <Canvas base={base} label={`${base} wearing the ${tops[top]}, denim and tan shoes`}>
     <Path fill="#344959" d="M87 130h46l7 121h-21l-9-78-9 78H80z" />
     <Path stroke="#758089" fill="none" d="M88 141q10 1 12-9m20 0q2 10 13 9m-23-4v27" />
     {top === 'shirt' ? <G>
@@ -22,5 +30,5 @@ export function DressingCanvas({ top, base }: { top: Top; base: Base }) {
       <Path d="M98 58q12 15 24 0" fill="none" stroke="#88a894" strokeWidth="3" />
     </G>}
     <Path fill="#855b3d" d="M80 249h21v12q-10 5-29 2-3-7 8-14zm39 0h21q12 7 10 14-18 3-31-2z" />
-  </Svg>;
+  </Canvas>;
 }
