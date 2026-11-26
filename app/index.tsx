@@ -5,13 +5,15 @@ import { PersonalCanvas } from '../components/PersonalCanvas';
 import { Button, ui } from '../components/ui';
 import { openPersonalLook, personalLooks, readDraft, removeSlot, savePersonalLook } from '../lib/closet';
 import type { Slot } from '../lib/outfits';
-import type { PersonalLook } from '../lib/availability';
+import { blockerText, type PersonalLook } from '../lib/availability';
 import { useWardrobe } from '../lib/Wardrobe';
 
 export default function Dress() {
   const {state, update} = useWardrobe();
   const [slots, setSlots] = useState<Slot[]>([]);
   const [looks, setLooks] = useState<PersonalLook[]>([]);
+  const [readyOnly, setReadyOnly] = useState(true);
+  const visible = readyOnly ? looks.filter(look => !look.blockers.length) : looks;
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const refresh = useCallback(() => {
@@ -44,8 +46,18 @@ export default function Dress() {
         onChangeText={setName} maxLength={80} style={ui.button} />
       <Button label="Save outfit" onPress={() => apply(() => { savePersonalLook(name); setName(''); })} />
     </>}
-    {looks.length > 0 && <Text style={ui.heading}>Saved outfits</Text>}
-    {looks.map(look => <Button key={look.id} label={look.name} onPress={() => apply(() => openPersonalLook(look.id))} />)}
+    {looks.length > 0 && <>
+      <Text style={ui.heading}>Saved outfits</Text>
+      <View style={ui.row}>
+        <Button label="Ready now" selected={readyOnly} onPress={() => setReadyOnly(true)} />
+        <Button label="All saved" selected={!readyOnly} onPress={() => setReadyOnly(false)} />
+      </View>
+      {visible.length === 0 && <Text>None ready right now. Open All saved to see which pieces are missing.</Text>}
+    </>}
+    {visible.map(look => <View key={look.id}>
+      <Button label={look.name} onPress={() => apply(() => openPersonalLook(look.id))} />
+      {look.blockers.length > 0 && <Text>{blockerText(look)}</Text>}
+    </View>)}
     <Button label="Try sample wardrobe" onPress={() => router.push('/sample')} />
   </ScrollView>;
 }

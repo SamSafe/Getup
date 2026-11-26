@@ -6,7 +6,7 @@ import { useWardrobe } from '../lib/Wardrobe';
 import { assignDay, dateKey, daysOfWeek } from '../lib/week';
 
 import { personalLooks } from '../lib/closet';
-import type { PersonalLook } from '../lib/availability';
+import { blockerText, type PersonalLook } from '../lib/availability';
 import type { PlanId } from '../lib/sample';
 
 export default function Week() {
@@ -17,11 +17,12 @@ export default function Week() {
   const [loadError, setLoadError] = useState(false);
   const refresh = useCallback(() => {
     try { setPersonal(personalLooks()); setLoadError(false); }
-    catch { setLoadError(true); }
+    catch { setPersonal([]); setLoadError(true); }
   }, []);
   useFocusEffect(refresh);
-  const choices: {id: PlanId; name: string}[] = [
-    ...personal.map(look => ({id: `personal:${look.id}` as const, name: look.name})),
+  const today = dateKey(new Date());
+  const choices: {id: PlanId; name: string; blockers?: string}[] = [
+    ...personal.map(look => ({id: `personal:${look.id}` as const, name: look.name, blockers: blockerText(look)})),
     ...state.looks.map(look => ({id: look.id, name: look.name + ' (sample)'}))
   ];
   const days = daysOfWeek(new Date(), offset);
@@ -54,8 +55,9 @@ export default function Week() {
         <Text style={ui.heading}>{label}</Text>
         {choices.length || state.days[key] ? <Button label={look?.name ?? (state.days[key] ? 'Outfit unavailable' : 'Choose outfit')} selected={selected === key}
           onPress={() => setSelected(selected === key ? null : key)} /> : <Text>Unplanned</Text>}
+        {key >= today && look?.blockers ? <Text>Currently unavailable: {look.blockers}</Text> : null}
         {selected === key && <View style={ui.row}>
-          {choices.map(item => <Button key={item.id} label={item.name}
+          {choices.map(item => <Button key={item.id} label={key >= today && item.blockers ? item.name + ' (' + item.blockers + ')' : item.name}
             selected={item.id === look?.id} onPress={() => assign(key,item.id)} />)}
           {state.days[key] != null && <Button label="Clear day" onPress={() => assign(key,null)} />}
           <Button label="Cancel" onPress={() => setSelected(null)} />

@@ -4,8 +4,10 @@ import type { File } from 'expo-file-system';
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, Image, Text, View } from 'react-native';
 import { Button, ui } from '../components/ui';
-import { garmentUri, listGarments, preparePreview, saveGarment, wearGarment } from '../lib/closet';
+import { garmentUri, listGarments, preparePreview, saveGarment, setGarmentStatus, wearGarment } from '../lib/closet';
 import { categories, type Category, type Garment } from '../lib/garments';
+
+import { statuses, type Status } from '../lib/availability';
 
 type Filter = Category | 'All';
 function discardPreview(file: File | null) {
@@ -13,7 +15,10 @@ function discardPreview(file: File | null) {
   try { if (file?.exists) file.delete(); } catch {}
 }
 
-function GarmentTile({item, onWear}: {item: Garment; onWear: () => void}) {
+function GarmentTile({item, onWear, onStatus}: {
+  item: Garment; onWear: () => void; onStatus: (status: Status) => void
+}) {
+  const [editing, setEditing] = useState(false);
   const [missing, setMissing] = useState(false);
   return <View style={{flex: 1, maxWidth:'50%', padding: 5}}>
     {missing ? <Text>Photo unavailable</Text> :
@@ -21,7 +26,11 @@ function GarmentTile({item, onWear}: {item: Garment; onWear: () => void}) {
         accessibilityLabel={item.category + ' garment'} onError={() => setMissing(true)}
         style={{height:140, backgroundColor:'#eee9dc', borderRadius:10}} />}
     <Text>{item.category}</Text>
-    {!missing && <Button label={'Wear ' + item.category} onPress={onWear} />}
+    <Button label={item.status} onPress={() => setEditing(!editing)} />
+    {editing && statuses.filter(status => status !== item.status).map(status =>
+      <Button key={status} label={status === 'Available' ? 'Back in closet' : status}
+        onPress={() => { setEditing(false); onStatus(status); }} />)}
+    {!missing && item.status === 'Available' && <Button label={'Wear ' + item.category} onPress={onWear} />}
   </View>;
 }
 
@@ -35,6 +44,17 @@ export default function Closet() {
   const picking = useRef(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+
+  const [lastChange, setLastChange] = useState<Garment | null>(null);
+
+  function changeStatus(item: Garment, status: Status, undo = false) {
+    try {
+      setGarmentStatus(item.id, status);
+      setItems(previous => previous?.map(g => g.id === item.id ? {...g, status} : g) ?? null);
+      setLastChange(undo ? null : item);
+      setMessage('');
+    } catch { setMessage('Could not change garment status. Try again.'); }
+  }
 
   function reload() {
     try { setItems(listGarments()); setMessage(''); }
@@ -102,13 +122,15 @@ export default function Closet() {
   return <>
     <Stack.Screen options={{headerTitle: 'My closet'}} />
     <FlatList data={preview ? [] : visible} numColumns={2} keyExtractor={item => item.id}
-      contentContainerStyle={ui.page} renderItem={({item}) => <GarmentTile item={item} onWear={() => {
+      contentContainerStyle={ui.page} renderItem={({item}) => <GarmentTile item={item} onStatus={status => changeStatus(item, status)} onWear={() => {
         try { wearGarment(item); router.dismissTo('/'); }
         catch { setMessage('Could not wear this garment. Try again.'); }
       }} />}
       ListHeaderComponent={<View style={{gap:12}}>
         <Text accessibilityRole="header" style={ui.title}>{preview ? 'Review garment' : 'My closet'}</Text>
         {message ? <Text accessibilityLiveRegion="polite">{message}</Text> : null}
+        {lastChange && !preview && <Button label={'Undo status change for ' + lastChange.category}
+          onPress={() => changeStatus(lastChange, lastChange.status, true)} />}
         {preview ? <>
           <Image source={{uri:preview.uri}} resizeMode="contain" accessibilityLabel="Garment photo to save"
             style={{height:240,backgroundColor:'#eee9dc',borderRadius:12}} />
