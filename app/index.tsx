@@ -4,7 +4,8 @@ import { ScrollView, Text, TextInput, View } from 'react-native';
 import { PersonalCanvas } from '../components/PersonalCanvas';
 import { Button, ui } from '../components/ui';
 import { openPersonalLook, personalLooks, readDraft, removeSlot, savePersonalLook } from '../lib/closet';
-import type { Slot, PersonalLook } from '../lib/outfits';
+import type { Slot } from '../lib/outfits';
+import type { PersonalLook } from '../lib/availability';
 import { useWardrobe } from '../lib/Wardrobe';
 
 export default function Dress() {

@@ -6,7 +6,7 @@ import { useWardrobe } from '../lib/Wardrobe';
 import { assignDay, dateKey, daysOfWeek } from '../lib/week';
 
 import { personalLooks } from '../lib/closet';
-import type { PersonalLook } from '../lib/outfits';
+import type { PersonalLook } from '../lib/availability';
 import type { PlanId } from '../lib/sample';
 
 export default function Week() {

@@ -1,6 +1,6 @@
 export const categories = ['Tops', 'Bottoms', 'Outerwear', 'Shoes', 'Headwear', 'Accessories'] as const;
 export type Category = typeof categories[number];
-export type Garment = { id: string; category: Category };
+export type Garment = { id: string; category: Category; status: import('./availability').Status };
 
 export const createCloset = `CREATE TABLE IF NOT EXISTS garments (
   id TEXT PRIMARY KEY NOT NULL,

@@ -1,7 +1,7 @@
 import type { Category } from './garments';
 
 export type Slot = {category: Category; id: string};
-export type PersonalLook = {id: number; name: string};
+
 
 export const outfitSchema = `
   CREATE UNIQUE INDEX IF NOT EXISTS garment_category_key ON garments (category, id);

@@ -3,7 +3,10 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
 import { commitImport, createCloset, type Category, type Garment } from './garments';
 
-import { loadSlots, outfitSchema, snapshotSlots, wearSlot, type PersonalLook, type Slot } from './outfits';
+import { loadSlots, outfitSchema, snapshotSlots, wearSlot, type Slot } from './outfits';
+
+import { availabilitySchema, closetInventory, groupLooks, lookAvailability, markAbsent, markAvailable,
+  type LookRow, type Status } from './availability';
 
 const directory = new Directory(Paths.document, 'garments');
 let database: SQLiteDatabase | undefined;
@@ -15,6 +18,7 @@ function openCloset() {
     db.execSync('PRAGMA foreign_keys = ON');
     db.execSync(createCloset);
     db.execSync(outfitSchema);
+    db.execSync(availabilitySchema);
     directory.create({idempotent: true, intermediates: true});
     const ids = new Set(db.getAllSync<{id: string}>('SELECT id FROM garments').map(row => row.id));
     // Recover a copy left between copying the preview and inserting its row.
@@ -31,7 +35,7 @@ function openCloset() {
 }
 
 export function listGarments() {
-  return openCloset().getAllSync<Garment>('SELECT id, category FROM garments ORDER BY rowid DESC');
+  return openCloset().getAllSync<Garment>(closetInventory);
 }
 
 export function garmentUri(id: string) {
@@ -61,7 +65,13 @@ export function saveGarment(preview: File, category: Category): Garment {
     }),
     discardCopy: () => { if (destination.exists) destination.delete(); },
   });
-  return {id, category};
+  return {id, category, status: 'Available'};
+}
+
+export function setGarmentStatus(id: string, status: Status) {
+  const db = openCloset();
+  if (status === 'Available') db.runSync(markAvailable, id);
+  else db.runSync(markAbsent, id, status);
 }
 
 export function wearGarment(item: Garment) {
@@ -77,7 +87,7 @@ export function readDraft() {
 }
 
 export function personalLooks() {
-  return openCloset().getAllSync<PersonalLook>('SELECT id, name FROM outfits ORDER BY id DESC');
+  return groupLooks(openCloset().getAllSync<LookRow>(lookAvailability));
 }
 
 export function savePersonalLook(name: string) {
