@@ -9,9 +9,11 @@ import { saveLook, tops, type Top } from '../lib/sample';
 import { useWardrobe } from '../lib/Wardrobe';
 
 export default function Dress() {
-  const {state, update} = useWardrobe();
+  const {state, update, available, retry} = useWardrobe();
   const {top, base, looks} = state;
   const [name, setName] = useState('');
+  if (!available) return <View style={ui.page}><Text accessibilityRole="alert">Your saved settings and plan could not be opened.</Text>
+    <Button label="Retry loading" onPress={retry} /><Button label="Open personal wardrobe" onPress={() => router.dismissTo('/')} /></View>;
   return <ScrollView contentContainerStyle={ui.page}>
     <Text accessibilityRole="header" style={ui.title}>Sample wardrobe</Text>
     <Button label="My closet" onPress={() => router.push('/closet')} />

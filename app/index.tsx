@@ -12,7 +12,7 @@ import { blockerText, type PersonalLook } from '../lib/availability';
 import { useWardrobe } from '../lib/Wardrobe';
 
 export default function Dress() {
-  const {state, update} = useWardrobe();
+  const {state, update, available, retry} = useWardrobe();
   const [items, setItems] = useState<Garment[]>([]);
   const [slots, setSlots] = useState<Slot[]>([]);
   const [looks, setLooks] = useState<PersonalLook[]>([]);
@@ -47,11 +47,13 @@ export default function Dress() {
       <Button label="Plan the week" onPress={() => router.push('/week')} />
     </View>
     {error && <View><Text accessibilityRole="alert">{error}</Text><Button label="Retry" onPress={refresh} /></View>}
+    {!available && <View><Text>Your personal wardrobe is open. Settings and planning are unavailable.</Text>
+      <Button label="Retry settings" onPress={retry} /></View>}
     {loaded && <>
     <View style={ui.canvas}><PersonalCanvas base={state.base} slots={slots} /></View>
-    <View style={ui.row}>{(['Mannequin','Silhouette'] as const).map(base =>
+    {available && <View style={ui.row}>{(['Mannequin','Silhouette'] as const).map(base =>
       <Button key={base} label={base} selected={state.base === base}
-        onPress={() => update(s => ({...s, base}))} />)}</View>
+        onPress={() => update(s => ({...s, base}))} />)}</View>}
     <GarmentTray items={items} slots={slots} onWear={item => {
       try {
         wearGarment(item);
@@ -66,7 +68,7 @@ export default function Dress() {
         onChangeText={setName} maxLength={80} style={ui.button} />
       <Button label="Save outfit" onPress={() => apply(() => { setLastSaved(savePersonalLook(name)); setName(''); })} />
     </>}
-    {saved && <Button label={'Plan a day for ' + saved.name} onPress={() => router.push({
+    {saved && available && <Button label={'Plan a day for ' + saved.name} onPress={() => router.push({
       pathname: '/week', params: {outfit: 'personal:' + saved.id}
     })} />}
     {looks.length > 0 && <>

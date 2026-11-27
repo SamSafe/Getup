@@ -11,7 +11,7 @@ import { blockerText, type PersonalLook } from '../lib/availability';
 import type { PlanId } from '../lib/sample';
 
 export default function Week() {
-  const {state, update} = useWardrobe();
+  const {state, update, available, retry} = useWardrobe();
   const {outfit} = useLocalSearchParams<{outfit?: string}>();
   const [targetId, setTargetId] = useState(outfit);
   const [offset, setOffset] = useState(0);
@@ -40,6 +40,8 @@ export default function Week() {
       setTargetId(undefined);
     }
   }
+  if (!available) return <View style={ui.page}><Text accessibilityRole="alert">Your saved settings and plan could not be opened.</Text>
+    <Button label="Retry loading" onPress={retry} /><Button label="Open personal wardrobe" onPress={() => router.dismissTo('/')} /></View>;
   return <ScrollView contentContainerStyle={ui.page}>
     <Stack.Screen options={{title:'Week planner', headerTitle:'Week planner'}} />
     <Text accessibilityRole="header" style={ui.title}>Week of {days[0].toLocaleDateString(undefined,

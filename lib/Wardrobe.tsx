@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { View, Text } from 'react-native';
 import { read, write } from './storage';
-import { restore, type Sample } from './sample';
+import { initial, restore, type Sample } from './sample';
 import { Button, ui } from '../components/ui';
 
-type Wardrobe = { state: Sample; update: (change: (current: Sample) => Sample) => boolean };
+type Wardrobe = { available: boolean; retry: () => void; state: Sample; update: (change: (current: Sample) => Sample) => boolean };
 const Context = createContext<Wardrobe | null>(null);
 
 export function WardrobeProvider({children}: {children: ReactNode}) {
@@ -16,7 +16,11 @@ export function WardrobeProvider({children}: {children: ReactNode}) {
       current.current = restore(read());
       setState(current.current);
       setError('');
-    } catch { setError('Could not open your wardrobe settings and weekly plan.'); }
+    } catch {
+      current.current = null;
+      setState(initial());
+      setError('The weekly plan and settings could not be opened.');
+    }
   }
   useEffect(load, []);
   function update(change: (value: Sample) => Sample) {
@@ -31,8 +35,8 @@ export function WardrobeProvider({children}: {children: ReactNode}) {
   }
   if (!state) return <View style={ui.page}><Text>{error || 'Opening wardrobe…'}</Text>
     {error ? <Button label="Retry" onPress={load} /> : null}</View>;
-  return <Context.Provider value={{state, update}}>
-    {error ? <Text accessibilityRole="alert">{error}</Text> : null}{children}
+  return <Context.Provider value={{state, update, available: current.current !== null, retry: load}}>
+    {error && current.current ? <Text accessibilityRole="alert">{error}</Text> : null}{children}
   </Context.Provider>;
 }
 export function useWardrobe() {
