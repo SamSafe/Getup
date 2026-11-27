@@ -15,6 +15,14 @@ export const createCloset = `CREATE TABLE IF NOT EXISTS garments (
   category TEXT NOT NULL CHECK (category IN (${categories.map(c => `'${c}'`).join(', ')}))
 )`;
 
+export const photoSchema = `CREATE TABLE IF NOT EXISTS garment_photos (
+  garment_id TEXT PRIMARY KEY REFERENCES garments(id), photo_id TEXT NOT NULL UNIQUE
+)`;
+export const linkPhoto = `INSERT INTO garment_photos (garment_id, photo_id) VALUES (?, ?)
+  ON CONFLICT(garment_id) DO UPDATE SET photo_id = excluded.photo_id`;
+export const currentPhotos = `SELECT g.id, coalesce(p.photo_id, g.id) AS photo
+  FROM garments g LEFT JOIN garment_photos p ON p.garment_id = g.id`;
+
 type ImportDestination = {
   copyPreview: () => void;
   record: () => void;

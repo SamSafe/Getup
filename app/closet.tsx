@@ -4,7 +4,7 @@ import type { File } from 'expo-file-system';
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, Image, Text, View } from 'react-native';
 import { Button, ui } from '../components/ui';
-import { garmentUri, listGarments, preparePreview, saveGarment, setGarmentStatuses, wearGarment } from '../lib/closet';
+import { garmentUri, listGarments, preparePreview, repairPhoto, saveGarment, setGarmentStatuses, wearGarment } from '../lib/closet';
 import { categories, closetCategory, type Category, type Garment } from '../lib/garments';
 
 import { statuses, type Status } from '../lib/availability';
@@ -15,13 +15,13 @@ function discardPreview(file: File | null) {
   try { if (file?.exists) file.delete(); } catch {}
 }
 
-function GarmentTile({item, onWear, onStatus, onSelect, selected}: {
-  item: Garment; onWear: () => void; onStatus: (status: Status) => void; onSelect?: () => void; selected: boolean
+function GarmentTile({item, onWear, onStatus, onSelect, selected, onRepair}: {
+  item: Garment; onWear: () => void; onStatus: (status: Status) => void; onSelect?: () => void; selected: boolean; onRepair: () => void
 }) {
   const [editing, setEditing] = useState(false);
   const [missing, setMissing] = useState(false);
   return <View style={{flex: 1, maxWidth:'50%', padding: 5}}>
-    {missing ? <Text>Photo unavailable</Text> :
+    {missing ? <View><Text>Photo unavailable</Text><Button label="Repair photo" onPress={onRepair} /></View> :
       <Image source={{uri: garmentUri(item.id)}} resizeMode="contain"
         accessibilityLabel={item.category + ' garment'} onError={() => setMissing(true)}
         style={{height:140, backgroundColor:'#eee9dc', borderRadius:10}} />}
@@ -42,6 +42,7 @@ export default function Closet() {
   const [statusFilter, setStatusFilter] = useState<Status | 'Any status'>('Any status');
   const [category, setCategory] = useState<Category | null>(null);
   const [preview, setPreview] = useState<File | null>(null);
+  const [repair, setRepair] = useState<Garment | null>(null);
   const owned = useRef<File | null>(null);
   const mounted = useRef(false);
   const picking = useRef(false);
@@ -78,7 +79,7 @@ export default function Closet() {
     };
   }, []);
 
-  async function pick(source: 'library' | 'camera') {
+  async function pick(source: 'library' | 'camera', target = repair) {
     if (picking.current) return;
     picking.current = true;
     setBusy(true);
@@ -100,6 +101,7 @@ export default function Closet() {
       if (!mounted.current) { discardPreview(file); return; }
       const previous = owned.current;
       owned.current = file;
+      setRepair(target);
       setPreview(file);
       setSourceUsed(source);
       if (!previous) setCategory(filter === 'All' ? null : filter);
@@ -116,11 +118,20 @@ export default function Closet() {
     discardPreview(owned.current);
     owned.current = null;
     setPreview(null);
+    setRepair(null);
   }
 
   function save() {
-    if (!owned.current || !category) return;
+    if (!owned.current) return;
     try {
+      if (repair) {
+        repairPhoto(repair.id, owned.current);
+        clearPreview();
+        reload();
+        setMessage('Photo repaired.');
+        return;
+      }
+      if (!category) return;
       const item = saveGarment(owned.current, category);
       clearPreview();
       setItems(previous => [item, ...(previous ?? [])]);
@@ -133,8 +144,8 @@ export default function Closet() {
     (statusFilter === 'Any status' || item.status === statusFilter));
   return <>
     <Stack.Screen options={{headerTitle: 'My closet'}} />
-    <FlatList data={preview ? [] : visible} numColumns={2} keyExtractor={item => item.id}
-      contentContainerStyle={ui.page} renderItem={({item}) => <GarmentTile item={item}
+    <FlatList data={preview ? [] : visible} numColumns={2} keyExtractor={item => garmentUri(item.id)}
+      contentContainerStyle={ui.page} renderItem={({item}) => <GarmentTile item={item} onRepair={() => void pick('library', item)}
         selected={selectedIds.includes(item.id)}
         onSelect={statusFilter === 'In wash' ? () => setSelectedIds(ids =>
           ids.includes(item.id) ? ids.filter(id => id !== item.id) : [...ids, item.id]) : undefined}
@@ -143,18 +154,19 @@ export default function Closet() {
         catch { setMessage('Could not wear this garment. Try again.'); }
       }} />}
       ListHeaderComponent={<View style={{gap:12}}>
-        <Text accessibilityRole="header" style={ui.title}>{preview ? 'Review garment' : 'My closet'}</Text>
+        <Text accessibilityRole="header" style={ui.title}>{preview ? (repair ? 'Repair garment photo' : 'Review garment') : 'My closet'}</Text>
         {message ? <Text accessibilityLiveRegion="polite">{message}</Text> : null}
         {lastChange.length > 0 && !preview && <Button label="Undo status change"
           onPress={() => changeStatus(lastChange, true)} />}
         {preview ? <>
           <Image source={{uri:preview.uri}} resizeMode="contain" accessibilityLabel="Garment photo to save"
             style={{height:240,backgroundColor:'#eee9dc',borderRadius:12}} />
+          {repair ? <Text>{repair.category}</Text> : <>
           <Text>Original photo · choose a clothing type</Text>
           <View style={ui.row}>{categories.map(c =>
-            <Button key={c} label={c} selected={category === c} onPress={() => setCategory(c)} />)}</View>
+            <Button key={c} label={c} selected={category === c} onPress={() => setCategory(c)} />)}</View></>}
           {busy ? <Text>Opening photo…</Text> : <>
-            {category && <Button label="Save and wear" onPress={save} />}
+            {(repair || category) && <Button label={repair ? "Save repaired photo" : "Save and wear"} onPress={save} />}
             <View style={ui.row}>
               {sourceUsed === 'camera' && <Button label="Retake photo" onPress={() => void pick('camera')} />}
               <Button label="Choose another photo" onPress={() => void pick('library')} />

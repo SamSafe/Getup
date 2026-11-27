@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { categories, closetCategory, createCloset, commitImport, wearableGarments } from '../lib/garments.ts';
+import { categories, closetCategory, currentPhotos, linkPhoto, photoSchema, createCloset, commitImport, wearableGarments } from '../lib/garments.ts';
 
 test('closet rows require a supported type and a unique id', () => {
   const db = new DatabaseSync(':memory:');
@@ -58,4 +58,17 @@ test('dressing tray preserves closet order and offers only available pieces of t
   assert.deepEqual(wearableGarments(items, closetCategory('Tops')), [items[2]]);
   assert.deepEqual(wearableGarments(items, 'Outerwear'), []);
   for (const input of [undefined, 'Other', ['Tops']]) assert.equal(closetCategory(input), 'All');
+});
+
+test('repair updates a shared garment photo while preserving existing identifiers', t => {
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  db.exec(createCloset);
+  db.exec(photoSchema);
+  db.exec("INSERT INTO garments VALUES ('shirt','Tops')");
+  assert.deepEqual({...db.prepare(currentPhotos).get()}, {id:'shirt', photo:'shirt'});
+  const replace = db.prepare(linkPhoto);
+  replace.run('shirt','first');
+  replace.run('shirt','second');
+  assert.deepEqual(db.prepare(currentPhotos).all().map(row => ({...row})), [{id:'shirt', photo:'second'}]);
 });

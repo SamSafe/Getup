@@ -30,7 +30,7 @@ export function GarmentTray({items, slots, onWear}: {
         {(['All', ...categories] as const).map(category => <Button key={category} label={category}
           selected={category === filter} onPress={() => setFilter(category)} />)}
       </ScrollView>
-      <FlatList horizontal key={filter} data={visible} keyExtractor={item => item.id}
+      <FlatList horizontal key={filter} data={visible} keyExtractor={item => garmentUri(item.id)}
         contentContainerStyle={{gap:8}} renderItem={({item, index}) =>
           <Piece item={item} index={index} selected={slots.some(slot => slot.id === item.id)}
             onPress={() => onWear(item)} />}

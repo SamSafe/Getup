@@ -1,7 +1,7 @@
 import { Directory, File, Paths } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
-import { commitImport, createCloset, type Category, type Garment } from './garments';
+import { commitImport, createCloset, currentPhotos, linkPhoto, photoSchema, type Category, type Garment } from './garments';
 
 import { insertAvailableSlot, loadSlots, outfitSchema, snapshotSlots, wearSlot, type Slot } from './outfits';
 
@@ -9,6 +9,7 @@ import { availabilitySchema, closetInventory, groupLooks, lookAvailability, mark
   type LookRow, type Status } from './availability';
 
 const directory = new Directory(Paths.document, 'garments');
+const photoIds = new Map<string, string>();
 let database: SQLiteDatabase | undefined;
 
 function openCloset() {
@@ -20,7 +21,10 @@ function openCloset() {
     db.execSync(outfitSchema);
     db.execSync(availabilitySchema);
     directory.create({idempotent: true, intermediates: true});
-    const ids = new Set(db.getAllSync<{id: string}>('SELECT id FROM garments').map(row => row.id));
+    db.execSync(photoSchema);
+    photoIds.clear();
+    for (const row of db.getAllSync<{id:string; photo:string}>(currentPhotos)) photoIds.set(row.id, row.photo);
+    const ids = new Set(photoIds.values());
     // Recover a copy left between copying the preview and inserting its row.
     for (const entry of directory.list()) {
       if (entry instanceof File && /^[0-9a-f]{32}\.jpg$/.test(entry.name) &&
@@ -39,7 +43,7 @@ export function listGarments() {
 }
 
 export function garmentUri(id: string) {
-  return new File(directory, id + '.jpg').uri;
+  return new File(directory, (photoIds.get(id) ?? id) + '.jpg').uri;
 }
 
 export async function preparePreview(uri: string) {
@@ -66,6 +70,18 @@ export function saveGarment(preview: File, category: Category): Garment {
     discardCopy: () => { if (destination.exists) destination.delete(); },
   });
   return {id, category, status: 'Available'};
+}
+
+export function repairPhoto(id: string, preview: File) {
+  const db = openCloset();
+  const {photo} = db.getFirstSync<{photo:string}>('SELECT lower(hex(randomblob(16))) AS photo')!;
+  const destination = new File(directory, photo + '.jpg');
+  commitImport({
+    copyPreview: () => preview.copySync(destination),
+    record: () => db.runSync(linkPhoto, id, photo),
+    discardCopy: () => { if (destination.exists) destination.delete(); },
+  });
+  photoIds.set(id, photo);
 }
 
 export function setGarmentStatuses(changes: Pick<Garment, 'id' | 'status'>[]) {
