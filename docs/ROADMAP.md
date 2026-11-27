@@ -15,6 +15,8 @@ Reviewed implementation `5edbef9`. TypeScript, all 14 Node tests (America/Edmont
 | 4. Observe first use | The repository contains a study script but no participant results. We do not yet know whether capture, choosing pieces or the rectangular photo is the main source of friction. | Use the five-person task in the [prototype brief](PROTOTYPE.md). Record completion, first hesitation and whether each person adds a garment. The existing targets are four of five planning unaided and three of five adding a piece. If either target is missed, revise the step where people stalled and repeat it. |
 | 5. Decide the cutout scope | The current import path saves a JPEG and the renderer resolves garment IDs to JPG files. Transparent cutouts require storage and rendering work as well as segmentation. | If originals obscure comparisons, run a narrow feasibility test on both phones with flat, patterned and low-contrast garments. Compare edges, capture-to-preview time and offline fallback. If acceptable, split implementation into format-aware storage with legacy JPEG coverage, platform adapters, then review with Keep original. |
 
+The settings recovery and garment photo repair changes are implemented. Verify retry, cancellation and repair after cold launch on both phones.
+
 Device availability is the dependency for milestones 3 and 4. Start booking the phone pass while implementing the two recovery fixes. Defer a calendar schema migration until a specific need, such as safe deletion across linked outfits and dates, justifies migrating existing plans.
 
 ## Phase 0 — Skeleton (runs in Expo Go)

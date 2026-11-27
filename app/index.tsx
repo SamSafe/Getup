@@ -40,7 +40,7 @@ export default function Dress() {
     try { action(); refresh(); }
     catch { setError('Could not update this outfit. Try again.'); }
   }
-  return <ScrollView contentContainerStyle={ui.page}>
+  return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={ui.page}>
     <Text accessibilityRole="header" style={ui.title}>Dress</Text>
     <View style={ui.row}>
       <Button label="My closet" onPress={() => router.push('/closet')} />
@@ -66,7 +66,7 @@ export default function Dress() {
         onPress={() => apply(() => removeSlot(slot.category))} />)}</View>
       <TextInput accessibilityLabel="Outfit name" placeholder="My outfit" value={name}
         onChangeText={setName} maxLength={80} style={ui.button} />
-      <Button label="Save outfit" onPress={() => apply(() => { setLastSaved(savePersonalLook(name)); setName(''); })} />
+      <Button primary label="Save outfit" onPress={() => apply(() => { setLastSaved(savePersonalLook(name)); setName(''); })} />
     </>}
     {saved && available && <Button label={'Plan a day for ' + saved.name} onPress={() => router.push({
       pathname: '/week', params: {outfit: 'personal:' + saved.id}

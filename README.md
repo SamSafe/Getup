@@ -10,14 +10,17 @@ From **Dress**, tap **Add clothing**, choose a photo and tap **Save and wear**. 
 
 ## Try it on your phone
 
-Use the Node version in `.nvmrc`. From the repository root:
+Install Expo Go for SDK 58 on the phone. On your development computer, open the repository in Ubuntu WSL and run the following. A fresh checkout also needs `npm ci` after `nvm use`. [Expo Go downloads](https://expo.dev/go)
 
 ```sh
-npm ci
-npm start
+cd ~/projects/getup
+nvm use
+npm start -- --go
 ```
 
-Install the matching Expo Go version on your phone. Connect the phone and development machine to the same network, then scan the terminal QR code using Camera on iPhone or the Expo Go scanner on Android. If the phone cannot reach the WSL server over LAN, restart with `npm start -- --tunnel` (requires internet and the Expo tunnel helper). To check a change locally, run `npm run typecheck` and `npm test`.
+Keep the terminal running and use the same Wi-Fi on both devices. On iPhone, run `npx expo login` before starting the server, sign into Expo Go with the same account and scan the terminal QR code with Camera. On Android, use the scanner inside Expo Go. If the phone cannot reach WSL over Wi-Fi, stop the server with Ctrl+C and restart with `npm start -- --go --tunnel`, then scan the new code. [Expo device instructions](https://docs.expo.dev/get-started/start-developing/)
+
+For an install that launches with the computer off, use an internal preview build. Android supports a directly installable APK. An iOS ad hoc build needs a registered device and Apple Developer Program membership. [Expo internal distribution](https://docs.expo.dev/build/internal-distribution/)
 
 ## The core idea in one loop
 

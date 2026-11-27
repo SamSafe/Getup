@@ -166,7 +166,7 @@ export default function Closet() {
           <View style={ui.row}>{categories.map(c =>
             <Button key={c} label={c} selected={category === c} onPress={() => setCategory(c)} />)}</View></>}
           {busy ? <Text>Opening photo…</Text> : <>
-            {(repair || category) && <Button label={repair ? "Save repaired photo" : "Save and wear"} onPress={save} />}
+            {(repair || category) && <Button primary label={repair ? "Save repaired photo" : "Save and wear"} onPress={save} />}
             <View style={ui.row}>
               {sourceUsed === 'camera' && <Button label="Retake photo" onPress={() => void pick('camera')} />}
               <Button label="Choose another photo" onPress={() => void pick('library')} />

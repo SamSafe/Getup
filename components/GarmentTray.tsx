@@ -37,7 +37,7 @@ export function GarmentTray({items, slots, onWear}: {
         ListEmptyComponent={<Text>No available pieces in this view.</Text>} />
     </>}
     <View style={ui.row}>
-      <Button label={filter === 'All' ? 'Add clothing' : 'Add to ' + filter}
+      <Button primary={!items.length} label={filter === 'All' ? 'Add clothing' : 'Add to ' + filter}
         onPress={() => router.push({pathname:'/closet', params:{category:filter}})} />
       {!items.length && <Button label="Try sample wardrobe" onPress={() => router.push('/sample')} />}
     </View>

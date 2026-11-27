@@ -14,7 +14,7 @@ export default function Dress() {
   const [name, setName] = useState('');
   if (!available) return <View style={ui.page}><Text accessibilityRole="alert">Your saved settings and plan could not be opened.</Text>
     <Button label="Retry loading" onPress={retry} /><Button label="Open personal wardrobe" onPress={() => router.dismissTo('/')} /></View>;
-  return <ScrollView contentContainerStyle={ui.page}>
+  return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={ui.page}>
     <Text accessibilityRole="header" style={ui.title}>Sample wardrobe</Text>
     <Button label="My closet" onPress={() => router.push('/closet')} />
     <Button label="Plan the week" onPress={() => router.push('/week')} />
@@ -28,7 +28,7 @@ export default function Dress() {
     <Text style={ui.heading}>Save this look</Text>
     <TextInput accessibilityLabel="Outfit name" placeholder={tops[top]} value={name} maxLength={80}
       onChangeText={setName} style={ui.button} />
-    <Button label="Save outfit" onPress={() => { if (update(s => saveLook(s, name))) setName(''); }} />
+    <Button primary label="Save outfit" onPress={() => { if (update(s => saveLook(s, name))) setName(''); }} />
     {looks.length > 0 && <Text style={ui.heading}>Saved outfits</Text>}
     {looks.map(look => <OutfitButton key={look.id} base={base} preview={look} label={look.name}
       onPress={() => update(s => ({...s, top: look.top}))} />)}

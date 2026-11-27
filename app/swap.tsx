@@ -36,7 +36,7 @@ export default function Swap() {
     catch { setError('Could not save. Reload to check garment availability or try again.'); return; }
     router.dismissTo('/');
   }
-  return <ScrollView contentContainerStyle={ui.page}>
+  return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={ui.page}>
     <Stack.Screen options={{headerTitle: 'Find replacements'}} />
     {error ? <View><Text accessibilityRole="alert">{error}</Text><Button label="Reload" onPress={load} /></View> : null}
     {original.length > 0 && <>
@@ -58,7 +58,7 @@ export default function Swap() {
       })}
       {slots.every(slot => slot.status === 'Available') && <>
         <TextInput accessibilityLabel="New outfit name" value={name} onChangeText={setName} maxLength={80} style={ui.button} />
-        <Button label="Save as new outfit" onPress={save} />
+        <Button primary label="Save as new outfit" onPress={save} />
       </>}
     </>}
     <Button label="Back to saved outfits" onPress={() => router.dismissTo('/')} />
