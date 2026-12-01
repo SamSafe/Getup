@@ -1,12 +1,14 @@
 # Getup
 
-> *getup (n.)* — an outfit, especially a striking or unusual one.
+Plan an outfit on iPhone or Android using photos of clothes you already own. Try a shirt on a neutral mannequin or silhouette, swap in another piece, then save the combination and choose a day to wear it.
 
-Getup is an iPhone and Android outfit planner. See how the clothes you own look together. Start with a neutral mannequin, or switch to a simple silhouette. Add photos of individual garments, pick their type and save the photos to your closet. Tap a garment to place it on the mannequin, then tap another of the same type to swap. Save a combination you like and assign it to a day.
+[Try it on your phone](#try-it-on-your-phone) · [Prototype guide](docs/PROTOTYPE.md) · [Product decisions](docs/DECISIONS.md)
 
-## Status
+## Put together your first outfit
 
-From **Dress**, tap **Add clothing**, choose a photo and tap **Save and wear**. To compare pieces, tap their thumbnails below the mannequin. The tray shows available pieces and can be filtered by clothing type. Adding from a type carries it into photo review. You can retake a camera shot or choose another photo before saving. Save a named outfit, then tap **Plan a day** to choose its date. Selecting an occupied date asks you to confirm the replacement. Saved outfits and planned days show a thumbnail of the combination. Your draft, saved combinations and plan persist locally. **Try sample wardrobe** provides two example tops; earlier sample plans remain available. Imported photos currently keep their original backgrounds. The [prototype brief](docs/PROTOTYPE.md) describes the intended full flow.
+1. In **Dress**, choose **Try sample wardrobe**, or tap **Add clothing** to photograph or import a garment. Pick its type and tap **Save and wear**. Imported photos currently keep their backgrounds.
+2. Tap a thumbnail to swap in another available piece. Filter the tray by clothing type to compare alternatives.
+3. Save the outfit and choose **Plan a day**. The calendar shows a preview and asks before replacing an existing plan. Drafts, saved outfits, and planned days persist locally.
 
 ## Try it on your phone
 
