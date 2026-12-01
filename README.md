@@ -10,15 +10,14 @@ From **Dress**, tap **Add clothing**, choose a photo and tap **Save and wear**. 
 
 ## Try it on your phone
 
-Install Expo Go for SDK 58 on the phone. On your development computer, open the repository in Ubuntu WSL and run the following. A fresh checkout also needs `npm ci` after `nvm use`. [Expo Go downloads](https://expo.dev/go)
+Install Expo Go for SDK 58 on the phone. On your development computer, open PowerShell in the repository and run the following. Use the Node version in `.nvmrc` (24). A fresh checkout also needs `npm ci` first. [Expo Go downloads](https://expo.dev/go)
 
-```sh
-cd ~/projects/getup
-nvm use
+```powershell
+cd $HOME\Desktop\projects\Getup
 npm start -- --go
 ```
 
-Keep the terminal running and use the same Wi-Fi on both devices. On iPhone, run `npx expo login` before starting the server, sign into Expo Go with the same account and scan the terminal QR code with Camera. On Android, use the scanner inside Expo Go. If the phone cannot reach WSL over Wi-Fi, stop the server with Ctrl+C and restart with `npm start -- --go --tunnel`, then scan the new code. [Expo device instructions](https://docs.expo.dev/get-started/start-developing/)
+Keep the terminal running and use the same Wi-Fi on both devices. On iPhone, run `npx expo login` before starting the server, sign into Expo Go with the same account and scan the terminal QR code with Camera. On Android, use the scanner inside Expo Go. If the phone cannot reach the computer over Wi-Fi (Windows Firewall may block it), stop the server with Ctrl+C and restart with `npm start -- --go --tunnel`, then scan the new code. [Expo device instructions](https://docs.expo.dev/get-started/start-developing/)
 
 For an install that launches with the computer off, use an internal preview build. Android supports a directly installable APK. An iOS ad hoc build needs a registered device and Apple Developer Program membership. [Expo internal distribution](https://docs.expo.dev/build/internal-distribution/)
 
