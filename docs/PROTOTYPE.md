@@ -1,5 +1,7 @@
 # Getup prototype brief
 
+> **Updated 30 December 2026:** the Mixer redesign replaces the mannequin screens described here. See [ADR-008](DECISIONS.md) and [DESIGN.md](../DESIGN.md).
+
 ## The first minute
 
 Open Dress. A neutral mannequin fills the top of the screen; a strip of garment thumbnails sits below it. On first use, offer **Add clothing** and **Try a sample**. After setup, open directly to the last outfit. The closet starts as this same strip. An **All clothes** action expands it for browsing or editing. Saved outfits lead to the calendar when the wearer wants to plan a day.

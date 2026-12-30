@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { categories, closetCategory, currentPhotos, linkPhoto, photoSchema, createCloset, commitImport, wearableGarments } from '../lib/garments.ts';
+import { categories, currentPhotos, linkPhoto, photoSchema, createCloset, commitImport } from '../lib/garments.ts';
 
 test('closet rows require a supported type and a unique id', () => {
   const db = new DatabaseSync(':memory:');
@@ -14,7 +14,7 @@ test('closet rows require a supported type and a unique id', () => {
     for (const category of categories) insert.run(category, category);
     assert.throws(() => insert.run('new', 'invalid'));
     assert.throws(() => insert.run('Tops', 'Tops'));
-    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM garments').get().n, 6);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM garments').get().n, 7);
   } finally { db.close(); }
 });
 
@@ -47,17 +47,6 @@ test('a saved garment keeps its id and type when the closet reopens', t => {
     const row = reopened.prepare('SELECT id, category FROM garments').get();
     assert.deepEqual({...row}, {id: 'shirt1', category: 'Tops'});
   } finally { reopened.close(); }
-});
-
-test('dressing tray preserves closet order and offers only available pieces of the chosen type', () => {
-  const items = [
-    {id:'boots',category:'Shoes',status:'Available'}, {id:'shirt',category:'Tops',status:'In wash'},
-    {id:'tee',category:'Tops',status:'Available'}, {id:'coat',category:'Outerwear',status:'Away'}
-  ];
-  assert.deepEqual(wearableGarments(items, 'All'), [items[0], items[2]]);
-  assert.deepEqual(wearableGarments(items, closetCategory('Tops')), [items[2]]);
-  assert.deepEqual(wearableGarments(items, 'Outerwear'), []);
-  for (const input of [undefined, 'Other', ['Tops']]) assert.equal(closetCategory(input), 'All');
 });
 
 test('repair updates a shared garment photo while preserving existing identifiers', t => {

@@ -1,19 +1,45 @@
-export const categories = ['Tops', 'Bottoms', 'Outerwear', 'Shoes', 'Headwear', 'Accessories'] as const;
+export const categories = ['Tops', 'Bottoms', 'Dresses', 'Outerwear', 'Shoes', 'Headwear', 'Accessories'] as const;
 export type Category = typeof categories[number];
-export type Garment = { id: string; category: Category; status: import('./availability').Status };
+export type Garment = { id: string; category: Category; name: string; status: import('./availability').Status };
 
-export function closetCategory(value: unknown): Category | 'All' {
-  return categories.find(category => category === value) ?? 'All';
+const singular: Record<Category, string> = {
+  Tops: 'Top', Bottoms: 'Bottoms', Dresses: 'Dress', Outerwear: 'Outerwear',
+  Shoes: 'Shoes', Headwear: 'Hat', Accessories: 'Accessory',
+};
+export function garmentLabel(item: {category: Category; name?: string}) {
+  return item.name?.trim() || singular[item.category];
 }
 
-export function wearableGarments(items: Garment[], filter: Category | 'All') {
-  return items.filter(item => item.status === 'Available' && (filter === 'All' || item.category === filter));
+export function closetCategory(value: unknown): Category | null {
+  return categories.find(category => category === value) ?? null;
 }
 
+const categoryCheck = `CHECK (category IN (${categories.map(c => `'${c}'`).join(', ')}))`;
+// The first release's table. migrations bring it up to date on new and existing phones alike.
 export const createCloset = `CREATE TABLE IF NOT EXISTS garments (
   id TEXT PRIMARY KEY NOT NULL,
-  category TEXT NOT NULL CHECK (category IN (${categories.map(c => `'${c}'`).join(', ')}))
+  category TEXT NOT NULL ${categoryCheck}
 )`;
+
+// Entry N upgrades PRAGMA user_version N to N + 1. Run with foreign keys off, inside a transaction.
+// 0: adds garment names and Dresses, and stops a deleted outfit's id from being reused by a planned day.
+export const migrations = [`
+  CREATE TABLE garments_next (
+    id TEXT PRIMARY KEY NOT NULL,
+    category TEXT NOT NULL ${categoryCheck},
+    name TEXT NOT NULL DEFAULT ''
+  );
+  INSERT INTO garments_next(rowid, id, category) SELECT rowid, id, category FROM garments;
+  DROP TABLE garments;
+  ALTER TABLE garments_next RENAME TO garments;
+  CREATE UNIQUE INDEX garment_category_key ON garments (category, id);
+  CREATE TABLE outfits_next (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL CHECK(length(trim(name)) > 0)
+  );
+  INSERT INTO outfits_next(id, name) SELECT id, name FROM outfits;
+  DROP TABLE outfits;
+  ALTER TABLE outfits_next RENAME TO outfits;`];
 
 export const photoSchema = `CREATE TABLE IF NOT EXISTS garment_photos (
   garment_id TEXT PRIMARY KEY REFERENCES garments(id), photo_id TEXT NOT NULL UNIQUE

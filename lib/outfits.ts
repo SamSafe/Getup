@@ -1,7 +1,31 @@
-import type { Category } from './garments';
+import type { Category, Garment } from './garments';
 
 export type Slot = {category: Category; id: string};
 
+// Head to toe, for showing an outfit.
+export const bodyOrder: Category[] = ['Headwear', 'Outerwear', 'Dresses', 'Tops', 'Bottoms', 'Shoes', 'Accessories'];
+export function headToToe<T extends {category: Category}>(slots: T[]) {
+  return [...slots].sort((a, b) => bodyOrder.indexOf(a.category) - bodyOrder.indexOf(b.category));
+}
+
+// A dress stands in for a top and bottoms, so an outfit never holds both.
+export function replacedBy(category: Category): Category[] {
+  if (category === 'Dresses') return ['Dresses', 'Tops', 'Bottoms'];
+  if (category === 'Tops' || category === 'Bottoms') return [category, 'Dresses'];
+  return [category];
+}
+
+// Picks new main pieces and leaves layers, hats and accessories as they are.
+export function shuffleOutfit(items: Garment[], slots: Slot[], dress: boolean, random = Math.random): Slot[] {
+  const mixed: Category[] = dress ? ['Dresses', 'Shoes'] : ['Tops', 'Bottoms', 'Shoes'];
+  const picks = mixed.flatMap(category => {
+    const options = items.filter(item => item.category === category && item.status === 'Available');
+    const pick = options[Math.floor(random() * options.length)];
+    return pick ? [{category, id: pick.id}] : [];
+  });
+  const replaced = new Set(mixed.flatMap(replacedBy));
+  return [...picks, ...slots.filter(slot => !replaced.has(slot.category))];
+}
 
 export function samePieces(left: Slot[], right: Slot[]) {
   return left.length === right.length && left.every(piece =>

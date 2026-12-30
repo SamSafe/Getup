@@ -1,5 +1,7 @@
 # Product Requirements — Getup
 
+> **Updated 30 December 2026:** the Mixer redesign replaces the mannequin screens described here. See [ADR-008](DECISIONS.md) and [DESIGN.md](../DESIGN.md).
+
 ## Problem
 
 Getting dressed is a daily decision people make blind: they forget what they own,

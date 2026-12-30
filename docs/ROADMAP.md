@@ -1,5 +1,7 @@
 # Roadmap — Getup
 
+> **Updated 30 December 2026:** the Mixer redesign replaces the mannequin screens described here. See [ADR-008](DECISIONS.md) and [DESIGN.md](../DESIGN.md).
+
 Phased so the riskiest assumption (is dressing the avatar *fun*?) is tested as early
 as possible, with native/infra work deferred until the loop is proven.
 

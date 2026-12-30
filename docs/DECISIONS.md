@@ -105,3 +105,21 @@ Flutter and Dart would be a good fit for a freeform canvas with custom painting 
 **Device check for the cutout milestone.** Pass a local garment file to the native module, write the transparent result to a temporary file, and return its URI to the review screen. Test the same flat, patterned and low-contrast garments on both phones. Inspect thin straps, sleeve edges and gaps between paired shoes. Record time to preview, whether the result was kept, and whether it reopens offline. On a fresh Android installation also try airplane mode before the model downloads. Offer the original image or a retake when a mask is unavailable. Apple provides foreground instance masks; Google's subject segmentation is beta and its model is delivered by Play services. [Apple Vision sample](https://developer.apple.com/documentation/vision/applying-visual-effects-to-foreground-subjects) · [Android subject segmentation](https://developers.google.com/ml-kit/vision/subject-segmentation/android)
 
 Revisit the renderer if on-device profiling shows dropped frames with real garment layers during movement or resizing. Revisit the segmentation model if garment edges fail the review. Neither outcome has been measured on physical phones yet.
+
+## ADR-008 — Dress by swiping rows, with body views after cutouts (30 December 2026)
+
+**Decision:** Dress shows each garment in its own tile and the wearer swipes rows until they match ("Mixer"). This replaces the mannequin renderer from ADR-001 for now. Mannequin and "Me" (the wearer's own photo, kept on the phone) views come back once backgrounds can be removed. AI try-on stays out of scope.
+
+**Why:**
+- Imported photos keep their backgrounds. On the mannequin a coat hid the shirt completely, and shoes were too small to judge.
+- Swiping is quicker and more playful than tapping thumbnails under a figure, which is what the prototype needs to prove.
+- Separate tiles work today in Expo Go. Cutouts need a native module and an installable build.
+
+**Also decided:**
+- Dresses is a garment type. A dress and a top or bottoms replace each other.
+- An outfit can be deleted while it is planned. The confirmation says how many days it will be cleared from.
+- A garment can be deleted only when no saved outfit uses it.
+- The sample clothes are for trying the interaction and save nothing. Days planned with older sample looks still show.
+- An unreadable planner can be repaired. Repair keeps valid days and stores the original record beside it.
+
+**Status:** Accepted. Supersedes the renderer part of ADR-001.

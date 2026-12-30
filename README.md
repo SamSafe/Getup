@@ -1,14 +1,14 @@
 # Getup
 
-Plan an outfit on iPhone or Android using photos of clothes you already own. Try a shirt on a neutral mannequin or silhouette, swap in another piece, then save the combination and choose a day to wear it.
+Plan an outfit on iPhone or Android using photos of clothes you already own. Swipe tops, bottoms and shoes until they match, save the combination and choose a day to wear it.
 
 [Try it on your phone](#try-it-on-your-phone) · [Prototype guide](docs/PROTOTYPE.md) · [Product decisions](docs/DECISIONS.md)
 
 ## Put together your first outfit
 
-1. In **Dress**, choose **Try sample wardrobe**, or tap **Add clothing** to photograph or import a garment. Pick its type and tap **Save and wear**. Imported photos currently keep their backgrounds.
-2. Tap a thumbnail to swap in another available piece. Filter the tray by clothing type to compare alternatives.
-3. Save the outfit and choose **Plan a day**. The calendar shows a preview and asks before replacing an existing plan. Drafts, saved outfits, and planned days persist locally.
+1. In **Today**, tap **Add clothes** and photograph or import one garment at a time. Trim the photo, pick its type and save. To look around first, choose **Try sample clothes**.
+2. In **Dress**, swipe a row or tap the clothes at the sides. **Shuffle** suggests a mix. Tap **Save outfit** when you like it.
+3. Open the outfit and tap a day under **Plan a day**, or pick outfits in **Week**. **Today** shows what you planned, or suggests something that's ready to wear.
 
 ## Try it on your phone
 
@@ -26,23 +26,24 @@ For an install that launches with the computer off, use an internal preview buil
 ## The core idea in one loop
 
 1. **Capture** a clothing item → review photo → save to your closet with a tag.
-2. **Dress** — tap garment thumbnails to swap layers on the mannequin.
+2. **Dress** — swipe each row of clothes until they match.
 3. **Plan** — save the combo as an outfit and assign it to a day.
 
-In **My closet**, tap a garment's status to mark it **In wash** or **Away**. **Ready now** shows outfits you can wear. **All saved** shows which pieces are missing. Today and future planned days show the same details. Tap **Back in closet** when the garment returns, or select several pieces under **In wash** to return a load together. From a blocked look under **All saved**, tap **Find replacements**, preview available pieces of the same type and save the combination as a new outfit.
+Open **My closet** from Dress and tap a garment to rename it, change its type, replace its photo, delete it, or mark it **In wash** or **Away**. Outfits that need it say so, and **Replace** finds an available alternative and saves it as a new outfit. To put a load of laundry away, open the **In wash** filter, untick anything that isn't back yet and tap **Put back in closet**.
 
 ## Key decisions (the short version)
 
-- **Render approach:** paper-doll layering (cut-out PNGs stacked on an avatar), not
-  AI virtual try-on. AI try-on is a later, optional "see it on me" feature behind one button.
+- **Render approach:** each garment in its own tile. Mannequin and "Me" views follow once
+  backgrounds can be removed. No AI virtual try-on.
 - **Platform:** Expo / React Native — one codebase ships to iPhone **and** Android.
 - **Background cutout:** on-device and free on both platforms (iOS Vision + Android ML Kit),
-  wrapped behind a single `removeBackground()` shim.
+  behind a single `removeBackground()` shim. Not built yet.
 
 Full reasoning in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Docs
 
+- [DESIGN.md](DESIGN.md) — how it looks and behaves
 - [docs/PRD.md](docs/PRD.md) — what we're building and why
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — how it's built
 - [docs/ROADMAP.md](docs/ROADMAP.md) — phased plan from prototype to launch

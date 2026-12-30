@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCloset } from '../lib/garments.ts';
-import { samePieces, outfitSchema, wearSlot, snapshotSlots, loadSlots } from '../lib/outfits.ts';
+import { samePieces, shuffleOutfit, outfitSchema, wearSlot, snapshotSlots, loadSlots } from '../lib/outfits.ts';
 
 test('swapping a slot preserves other garments and leaves the saved outfit intact', () => {
   const db = new DatabaseSync(':memory:');
@@ -33,4 +33,14 @@ test('the planning shortcut matches the saved combination regardless of slot ord
   assert.equal(samePieces([top, shoes], [shoes, top]), true);
   assert.equal(samePieces([top], [top, shoes]), false);
   assert.equal(samePieces([top], [{...top, id:'tee'}]), false);
+});
+
+test('shuffling uses available pieces and keeps layers in place', () => {
+  const items = [['tee','Tops','In wash'], ['shirt','Tops','Available'], ['jeans','Bottoms','Available'],
+    ['gown','Dresses','Available']].map(([id, category, status]) => ({id, category, status, name:''}));
+  const coat = {category:'Outerwear', id:'coat'};
+  assert.deepEqual(shuffleOutfit(items, [coat, {category:'Dresses', id:'gown'}], false, () => 0),
+    [{category:'Tops', id:'shirt'}, {category:'Bottoms', id:'jeans'}, coat]);
+  assert.deepEqual(shuffleOutfit(items, [coat, {category:'Tops', id:'shirt'}], true, () => 0),
+    [{category:'Dresses', id:'gown'}, coat]);
 });

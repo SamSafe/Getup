@@ -1,66 +1,67 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { PersonalCanvas } from '../components/PersonalCanvas';
-import { Button, ui } from '../components/ui';
-import { garmentUri, listGarments, personalLooks, readLookSlots, saveAvailableLook } from '../lib/closet';
-import type { Category, Garment } from '../lib/garments';
-import { useWardrobe } from '../lib/Wardrobe';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Collage, Photo } from '../components/Photo';
+import { color, radius, space, type } from '../components/theme';
+import { useToast } from '../components/Toast';
+import { Button, Empty, Field, Page, ui } from '../components/ui';
+import { listGarments, personalLooks, readLookSlots, saveAvailableLook } from '../lib/closet';
+import { garmentLabel, type Garment } from '../lib/garments';
 
 export default function Swap() {
-  const {lookId} = useLocalSearchParams<{lookId: string}>();
-  const {state} = useWardrobe();
-  const [original, setOriginal] = useState<Garment[]>([]);
+  const lookId = Number(useLocalSearchParams<{lookId: string}>().lookId);
+  const toast = useToast();
+  const [original, setOriginal] = useState<Garment[] | null | undefined>(undefined);
   const [slots, setSlots] = useState<Garment[]>([]);
   const [choices, setChoices] = useState<Garment[]>([]);
   const [name, setName] = useState('');
-  const [error, setError] = useState('');
   const load = useCallback(() => {
     try {
-      const look = personalLooks().find(item => item.id === Number(lookId));
-      if (!look) throw new Error('Missing outfit');
+      const look = personalLooks().find(item => item.id === lookId)!;
+      const ready = listGarments().filter(item => item.status === 'Available');
       const pieces = readLookSlots(look.id);
-      setChoices(listGarments().filter(item => item.status === 'Available'));
+      setChoices(ready);
       setOriginal(pieces);
-      setSlots(pieces);
-      setName(look.name.slice(0, 68) + ' (alternate)');
-      setError('');
-    } catch { setOriginal([]); setSlots([]); setError('Could not open this outfit.'); }
+      setSlots(pieces.map(piece => piece.status === 'Available' ? piece
+        : ready.find(item => item.category === piece.category) ?? piece));
+      setName(look.name.replace(/ \(swap\)$/, '').slice(0, 72) + ' (swap)');
+    } catch { setOriginal(null); }
   }, [lookId]);
   useEffect(load, [load]);
-  function replace(category: Category, item: Garment) {
-    setSlots(previous => previous.map(slot => slot.category === category ? item : slot));
-  }
+  if (original === undefined) return null;
+  if (!original) return <Page tint={color.paper}><Empty icon="shuffle" title="This outfit could not be opened"
+    text="Nothing has been changed."><Button label="Try again" onPress={load} /></Empty></Page>;
+  const stuck = slots.filter(slot => slot.status !== 'Available');
   function save() {
-    try { saveAvailableLook(name, slots); }
-    catch { setError('Could not save. Reload to check garment availability or try again.'); return; }
-    router.dismissTo('/');
+    try {
+      const id = saveAvailableLook(name, slots);
+      router.replace({pathname: '/outfit/[id]', params: {id: String(id)}});
+      toast('Saved as a new outfit');
+    } catch { toast('Could not save. A piece may no longer be available.'); load(); }
   }
-  return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={ui.page}>
-    <Stack.Screen options={{headerTitle: 'Find replacements'}} />
-    {error ? <View><Text accessibilityRole="alert">{error}</Text><Button label="Reload" onPress={load} /></View> : null}
-    {original.length > 0 && <>
-      <View style={ui.canvas}><PersonalCanvas base={state.base} slots={slots} /></View>
-      {original.filter(item => item.status !== 'Available').map(({category, status}) => {
-        const options = choices.filter(item => item.category === category);
-        return <View key={category} style={{gap:8}}>
-          <Text style={ui.heading}>{category} · {status.toLowerCase()}</Text>
-          {options.length === 0 && <Text>No available replacements for {category.toLowerCase()}.</Text>}
-          <View style={ui.row}>{options.map((item, index) => {
-            const selected = slots.some(slot => slot.id === item.id);
-            return <Pressable key={item.id} accessibilityRole="button" accessibilityState={{selected}}
-              accessibilityLabel={category + ' replacement ' + (index + 1)}
-              onPress={() => replace(category, item)} style={[ui.button, selected && ui.active]}>
-              <Image source={{uri: garmentUri(item.id)}} resizeMode="contain" style={{width:64,height:72}} />
-            </Pressable>;
-          })}</View>
-        </View>;
-      })}
-      {slots.every(slot => slot.status === 'Available') && <>
-        <TextInput accessibilityLabel="New outfit name" value={name} onChangeText={setName} maxLength={80} style={ui.button} />
-        <Button primary label="Save as new outfit" onPress={save} />
-      </>}
-    </>}
-    <Button label="Back to saved outfits" onPress={() => router.dismissTo('/')} />
-  </ScrollView>;
+  return <Page tint={color.paper} footer={stuck.length
+    ? <Button grow kind="primary" icon="plus" label="Add clothes" onPress={() =>
+        router.push({pathname: '/add', params: {category: stuck[0].category}})} />
+    : <Button grow kind="primary" label="Save as new outfit" onPress={save} />}>
+    <View style={ui.card}><Collage slots={slots} height={300} /></View>
+    {original.filter(item => item.status !== 'Available').map(item => {
+      const options = choices.filter(choice => choice.category === item.category);
+      return <View key={item.id} style={{gap: space.sm}}>
+        <Text accessibilityRole="header" style={type.headline}>Instead of {garmentLabel(item)} ({item.status.toLowerCase()})</Text>
+        {!options.length && <Text style={type.body}>Nothing else under {item.category} is available right now.</Text>}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap: space.sm}}>{options.map(option => {
+          const selected = slots.some(slot => slot.id === option.id);
+          return <Pressable key={option.id} accessibilityRole="button" accessibilityState={{selected}}
+            accessibilityLabel={garmentLabel(option)}
+            onPress={() => setSlots(previous => previous.map(slot => slot.category === item.category ? option : slot))}
+            style={{width: 104, padding: 5, borderRadius: radius.card, backgroundColor: color.white, borderWidth: 3,
+              borderColor: selected ? color.ink : color.white}}>
+            <Photo item={option} style={{height: 104}} />
+            <Text numberOfLines={1} style={[type.caption, {textAlign: 'center', paddingTop: 4}]}>{garmentLabel(option)}</Text>
+          </Pressable>;
+        })}</ScrollView>
+      </View>;
+    })}
+    {!stuck.length && <Field label="Name" value={name} onChangeText={setName} hint="The original outfit stays as it is." />}
+  </Page>;
 }

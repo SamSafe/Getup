@@ -1,36 +1,39 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
-import { DressingCanvas } from '../components/DressingCanvas';
-import { OutfitButton } from '../components/OutfitButton';
-import { Button, ui } from '../components/ui';
+import { ScrollView, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Carousel } from '../components/Carousel';
+import { color, space, type } from '../components/theme';
+import { Button, IconButton, ui } from '../components/ui';
 
-import { saveLook, tops, type Top } from '../lib/sample';
-import { useWardrobe } from '../lib/Wardrobe';
+const tee = 'M20 8L6 17l6 11 5-3v28h26V25l5 3 6-11-14-9Q30 17 20 8z';
+const trousers = 'M18 4h24l5 53H34L30 22l-4 35H13z';
+const shoes = 'M6 24h14q8 11 30 13 6 2 5 9H6z';
+type Piece = [label: string, path: string, fill: string];
+const rows: {title: string; height: number; pieces: Piece[]}[] = [
+  {title: 'Tops', height: 150, pieces: [['Coral tee', tee, '#FF6A4D'], ['Navy tee', tee, '#26344F'], ['Green tee', tee, '#3F8F6B']]},
+  {title: 'Bottoms', height: 150, pieces: [['Blue jeans', trousers, '#3A4A9F'], ['Tan trousers', trousers, '#A98B5D'],
+    ['Black skirt', 'M20 8h20l12 40H8z', '#2A2A33']]},
+  {title: 'Shoes', height: 112, pieces: [['Dark shoes', shoes, '#1B1A3A'], ['Red shoes', shoes, '#C43A3A'], ['Grey shoes', shoes, '#8D93A3']]},
+];
 
-export default function Dress() {
-  const {state, update, available, retry} = useWardrobe();
-  const {top, base, looks} = state;
-  const [name, setName] = useState('');
-  if (!available) return <View style={ui.page}><Text accessibilityRole="alert">Your saved settings and plan could not be opened.</Text>
-    <Button label="Retry loading" onPress={retry} /><Button label="Open personal wardrobe" onPress={() => router.dismissTo('/')} /></View>;
-  return <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={ui.page}>
-    <Text accessibilityRole="header" style={ui.title}>Sample wardrobe</Text>
-    <Button label="My closet" onPress={() => router.push('/closet')} />
-    <Button label="Plan the week" onPress={() => router.push('/week')} />
-    <View style={ui.canvas}><DressingCanvas top={top} base={base} /></View>
-    <Text style={ui.heading}>Tops</Text>
-    <View style={ui.row}>{(Object.keys(tops) as Top[]).map(id =>
-      <Button key={id} label={tops[id]} selected={id === top} onPress={() => update(s => ({...s, top: id}))} />)}</View>
-    <Text style={ui.heading}>Base</Text>
-    <View style={ui.row}>{(['Mannequin', 'Silhouette'] as const).map(value =>
-      <Button key={value} label={value} selected={value === base} onPress={() => update(s => ({...s, base: value}))} />)}</View>
-    <Text style={ui.heading}>Save this look</Text>
-    <TextInput accessibilityLabel="Outfit name" placeholder={tops[top]} value={name} maxLength={80}
-      onChangeText={setName} style={ui.button} />
-    <Button primary label="Save outfit" onPress={() => { if (update(s => saveLook(s, name))) setName(''); }} />
-    {looks.length > 0 && <Text style={ui.heading}>Saved outfits</Text>}
-    {looks.map(look => <OutfitButton key={look.id} base={base} preview={look} label={look.name}
-      onPress={() => update(s => ({...s, top: look.top}))} />)}
-  </ScrollView>;
+// A place to try mixing. Nothing here is saved to the closet or planner.
+export default function Sample() {
+  const insets = useSafeAreaInsets();
+  const [picks, setPicks] = useState<(string | null)[]>(rows.map(row => row.pieces[0][0]));
+  return <View style={{flex: 1, backgroundColor: color.sun}}>
+    <ScrollView contentContainerStyle={{gap: space.sm, paddingVertical: space.md, flexGrow: 1, justifyContent: 'center'}}>
+      <Text style={[type.body, {textAlign: 'center', padding: space.lg}]}>Swipe a row, or tap the clothes at the sides.</Text>
+      {rows.map(({title, height, pieces}, row) => <Carousel key={title} title={title} height={height} selected={picks[row]}
+        choices={pieces.map(([label, path, fill]) => ({id: label, label,
+          content: <Svg width="100%" height="100%" viewBox="0 0 60 60" accessible={false}><Path d={path} fill={fill} /></Svg>}))}
+        onSelect={id => setPicks(current => current.map((pick, index) => index === row ? id : pick))} />)}
+    </ScrollView>
+    <View style={[ui.footer, {paddingBottom: insets.bottom + space.md}]}>
+      <Button grow kind="primary" icon="plus" label="Add my own clothes" onPress={() => router.replace('/add')} />
+      <IconButton icon="shuffle" label="Shuffle outfit" onPress={() =>
+        setPicks(rows.map(({pieces}) => pieces[Math.floor(Math.random() * pieces.length)][0]))} />
+    </View>
+  </View>;
 }

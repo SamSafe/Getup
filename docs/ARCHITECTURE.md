@@ -1,5 +1,7 @@
 # Architecture — Getup
 
+> **Updated 30 December 2026:** the Mixer redesign replaces the mannequin screens described here. See [ADR-008](DECISIONS.md) and [DESIGN.md](../DESIGN.md).
+
 ## Stack
 
 - **Framework:** Expo (React Native), TypeScript. One native app codebase for iPhone and Android.
