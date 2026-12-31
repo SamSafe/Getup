@@ -30,5 +30,5 @@ Android. README is the user guide; `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/
   Kit, free); don't add a paid or cloud cut-out service without a decision in `docs/DECISIONS.md`.
 - Every status change offers Undo; keep that pattern for new actions.
 - Sample garment images must have permission to distribute.
-- No `eas.json` yet: preview builds and store releases aren't set up. Ask before adding EAS config or
-  publishing anything.
+- `eas.json` has one profile, `preview`: an installable Android APK. No iOS or store profiles yet. Ask before
+  starting a build, adding another profile or publishing anything. The user signs in to Expo, not you.

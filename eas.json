@@ -1,0 +1,15 @@
+{
+  "cli": {
+    "version": ">= 28.5.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "node": "24.13.0",
+      "android": {
+        "buildType": "apk"
+      }
+    }
+  }
+}

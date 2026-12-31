@@ -21,7 +21,17 @@ npm start -- --go
 
 Keep the terminal running and use the same Wi-Fi on both devices. On iPhone, run `npx expo login` before starting the server, sign into Expo Go with the same account and scan the terminal QR code with Camera. On Android, use the scanner inside Expo Go. If the phone cannot reach the computer over Wi-Fi (Windows Firewall may block it), stop the server with Ctrl+C and restart with `npm start -- --go --tunnel`, then scan the new code. [Expo device instructions](https://docs.expo.dev/get-started/start-developing/)
 
-For an install that launches with the computer off, use an internal preview build. Android supports a directly installable APK. An iOS ad hoc build needs a registered device and Apple Developer Program membership. [Expo internal distribution](https://docs.expo.dev/build/internal-distribution/)
+For an install that launches with the computer off, use an internal preview build. On Android that is an APK you install directly. It needs a free Expo account, and builds run on Expo's servers:
+
+```powershell
+npx eas-cli@latest login
+npx eas-cli@latest init
+npx eas-cli@latest build --platform android --profile preview
+```
+
+`init` is needed once. It links the project to your Expo account and adds the project ID to `app.json`; commit that change. The installed app keeps its own closet, separate from the one in Expo Go.
+
+An iOS ad hoc build needs a registered device and Apple Developer Program membership. [Expo internal distribution](https://docs.expo.dev/build/internal-distribution/)
 
 ## The core idea in one loop
 

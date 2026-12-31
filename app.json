@@ -20,6 +20,9 @@
     "platforms": [
       "ios",
       "android"
-    ]
+    ],
+    "android": {
+      "package": "com.samsafe.getup"
+    }
   }
 }
