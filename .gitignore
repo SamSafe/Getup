@@ -9,8 +9,8 @@ yarn-debug.*
 yarn-error.*
 
 # Native
-ios/
-android/
+/ios/
+/android/
 *.orig.*
 *.jks
 *.p8

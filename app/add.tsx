@@ -1,14 +1,17 @@
 import * as Picker from 'expo-image-picker';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Linking, Text, View } from 'react-native';
+import { Image, Linking, Text, View } from 'react-native';
 import { Cropper } from '../components/Cropper';
-import { color, space, type } from '../components/theme';
+import { color, radius, space, type } from '../components/theme';
 import { useToast } from '../components/Toast';
-import { Button, Chip, Empty, Field, Notice, Page, ui } from '../components/ui';
+import { Button, Chip, Empty, Field, Notice, Page, Segments, ui } from '../components/ui';
 import { preparePreview, repairPhoto, saveGarment, type Preview } from '../lib/closet';
-import { fullPhoto } from '../lib/crop';
+import { fullPhoto, type Crop } from '../lib/crop';
 import { categories, closetCategory, garmentLabel, type Category } from '../lib/garments';
+import { canRemoveBackground, cutoutProblem, prepareCutouts, removeBackground } from '../lib/removeBackground';
+
+const views = ['Cut out', 'Original'] as const;
 
 function discard(preview: Preview | null) {
   // Only touches our generated cache file. The system can reclaim it if already in use.
@@ -21,6 +24,9 @@ export default function Add() {
   const toast = useToast();
   const [preview, setPreview] = useState<Preview | null>(null);
   const [crop, setCrop] = useState(fullPhoto);
+  // The cut-out remembers the trim it was made from, so a new trim makes a new one.
+  const [cut, setCut] = useState<{photo: Preview; crop: Crop} | null>(null);
+  const [view, setView] = useState<typeof views[number]>('Original');
   const [category, setCategory] = useState<Category | null>(() => closetCategory(params.category));
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -28,12 +34,20 @@ export default function Add() {
   const [cameraOff, setCameraOff] = useState(false);
   const [added, setAdded] = useState(0);
   const owned = useRef<Preview | null>(null);
+  const ownedCut = useRef<Preview | null>(null);
   const mounted = useRef(true);
   const working = useRef(false);
 
+  function keepCut(next: {photo: Preview; crop: Crop} | null) {
+    discard(ownedCut.current);
+    ownedCut.current = next?.photo ?? null;
+    setCut(next);
+    setView(next ? 'Cut out' : 'Original');
+  }
   function show(next: Preview | null) {
     if (owned.current?.file.uri !== next?.file.uri) discard(owned.current);
     owned.current = next;
+    keepCut(null);
     setPreview(next);
     setCrop(fullPhoto);
   }
@@ -51,14 +65,34 @@ export default function Add() {
       if (mounted.current) setBusy(false);
     }
   }
+  // The caller discards the result unless it is the photo itself.
+  const trim = (photo: Preview, area: Crop) => area === fullPhoto ? Promise.resolve(photo)
+    : preparePreview(photo.file.uri, {area, width: photo.width, height: photo.height});
+  async function cutOut(photo: Preview, area: Crop) {
+    let trimmed: Preview | null = null;
+    try {
+      trimmed = await trim(photo, area);
+      const next = await removeBackground(trimmed);
+      if (mounted.current) keepCut({photo: next, crop: area}); else discard(next);
+    } catch (error) {
+      if (mounted.current) setError(cutoutProblem(error));
+    } finally { if (trimmed !== photo) discard(trimmed); }
+  }
   async function load(uri: string) {
     const next = await preparePreview(uri);
-    if (mounted.current) show(next); else discard(next);
+    if (!mounted.current) return discard(next);
+    show(next);
+    if (canRemoveBackground) await cutOut(next, fullPhoto);
+  }
+  function changeView(next: typeof views[number]) {
+    if (next === 'Original' || cut?.crop === crop) { setView(next); setError(''); }
+    else void run(() => cutOut(preview!, crop), '');
   }
   useEffect(() => {
     mounted.current = true;
+    prepareCutouts();
     if (params.uri) void run(() => load(params.uri!), 'Could not open that photo. Try another one.');
-    return () => { mounted.current = false; discard(owned.current); owned.current = null; };
+    return () => { mounted.current = false; discard(owned.current); discard(ownedCut.current); owned.current = ownedCut.current = null; };
   }, []);
 
   const pick = (source: 'camera' | 'library') => run(async () => {
@@ -75,13 +109,12 @@ export default function Add() {
     if (!params.repair && !category) { setError('Choose what type of clothing this is.'); return; }
     void run(async () => {
       const original = owned.current!;
-      const trimmed = crop === fullPhoto ? original
-        : await preparePreview(original.file.uri, {area: crop, width: original.width, height: original.height});
+      const chosen = view === 'Cut out' ? ownedCut.current! : await trim(original, crop);
       try {
         if (!mounted.current) return;
-        if (params.repair) repairPhoto(params.repair, trimmed.file);
-        else saveGarment(trimmed.file, category!, name);
-      } finally { if (trimmed !== original) discard(trimmed); }
+        if (params.repair) repairPhoto(params.repair, chosen.file);
+        else saveGarment(chosen.file, category!, name);
+      } finally { if (chosen !== original && chosen !== ownedCut.current) discard(chosen); }
       if (another) {
         show(null);
         setName('');
@@ -105,7 +138,8 @@ export default function Add() {
   if (!preview) return <Page tint={color.paper}>
     {header}
     <Empty icon="camera" title={busy ? 'Opening photo…' : added ? `${added} added. Next one?` : 'One piece per photo'}
-      text="Lay it flat or hang it on a plain background. You can trim the photo next.">
+      text={`Lay it flat or hang it on a plain background. ${canRemoveBackground ? 'We remove the background on your phone.'
+        : 'You can trim the photo next.'}`}>
       {!busy && <><Button kind="primary" icon="camera" label="Take photo" onPress={() => void pick('camera')} />
         <Button kind="plain" icon="photo" label="Choose from library" onPress={() => void pick('library')} /></>}
     </Empty>
@@ -116,9 +150,16 @@ export default function Add() {
     <Button grow kind="primary" label={params.repair ? 'Save photo' : 'Save'} onPress={() => save(false)} /></>}>
     {header}
     {notices}
-    <Cropper uri={preview.file.uri} width={preview.width} height={preview.height} crop={crop} onChange={setCrop} />
+    {canRemoveBackground && <Segments options={views} value={view} onChange={changeView} />}
+    {view === 'Cut out' && cut
+      ? <View style={{height: 344, padding: space.lg, borderRadius: radius.card, backgroundColor: color.tile}}>
+        <Image source={{uri: cut.photo.file.uri}} resizeMode="contain" accessibilityLabel="Garment without its background"
+          style={{flex: 1}} />
+      </View>
+      : <Cropper uri={preview.file.uri} width={preview.width} height={preview.height} crop={crop} onChange={setCrop} />}
     <View style={[ui.row, {justifyContent: 'space-between'}]}>
-      <Text style={[type.caption, {flex: 1}]}>Drag the corners to trim the background.</Text>
+      <Text style={[type.caption, {flex: 1}]}>{view === 'Cut out'
+        ? 'Something missing or extra? Trim the original, then come back to Cut out.' : 'Drag the corners to trim the background.'}</Text>
       <Button kind="plain" label="Change photo" onPress={() => show(null)} />
     </View>
     {!params.repair && <>

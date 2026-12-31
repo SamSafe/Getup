@@ -123,3 +123,17 @@ Revisit the renderer if on-device profiling shows dropped frames with real garme
 - An unreadable planner can be repaired. Repair keeps valid days and stores the original record beside it.
 
 **Status:** Accepted. Supersedes the renderer part of ADR-001.
+
+## ADR-009 — Android cutouts with ML Kit (31 December 2026)
+
+**Decision:** A local Expo module (`modules/cutout`) runs ML Kit subject segmentation on the phone. Adding a photo makes a cutout automatically and shows it for review, with the original one tap away. Trimming the original and returning to Cut out makes a new one from the trimmed area.
+
+**Details that matter:**
+- Cutouts are PNGs trimmed to the garment, at most 1024 pixels on the longest side. Android decodes PNGs at full size, so larger ones could exhaust memory in a big closet.
+- A cutout's file name, including `.png`, is stored in `garment_photos`. Names without an extension are still JPEGs, so existing clothes need no migration.
+- The Play Store fetches the model with the app. An APK installed directly doesn't, so opening Add clothes requests it. Until it arrives, the wearer is told and can save the original.
+- The feature is hidden where the module is missing: iPhone for now, and Expo Go.
+
+**Risk:** the ML Kit library is a beta (16.0.0-beta1) with no support guarantee. Edge quality on real clothes hasn't been measured. If it fails, revisit the model before building the mannequin.
+
+**Status:** Accepted, pending the device check in ADR-007.

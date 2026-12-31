@@ -26,9 +26,10 @@ Android. README is the user guide; `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/
 - `DESIGN.md` is the visual authority. Colours, type and spacing come from `components/theme.ts`.
 - Closet schema changes go in `migrations` in `lib/garments.ts` with a case in `tests/store.test.mjs`, which runs
   the real `lib/closet.ts` against SQLite with small stand-ins for the native modules.
-- Background removal isn't built yet. When it is, keep it behind a single `removeBackground()` shim (on-device iOS Vision / Android ML
-  Kit, free); don't add a paid or cloud cut-out service without a decision in `docs/DECISIONS.md`.
+- Background removal goes through `lib/removeBackground.ts`. Android uses ML Kit in `modules/cutout`; iPhone (Vision) isn't
+  built. It is missing in Expo Go, so everything must still work with original photos. Don't add a paid or cloud cut-out service without a decision in `docs/DECISIONS.md`.
 - Every status change offers Undo; keep that pattern for new actions.
 - Sample garment images must have permission to distribute.
-- `eas.json` has one profile, `preview`: an installable Android APK. No iOS or store profiles yet. Ask before
+- `eas.json` has two Android profiles: `development` (loads code from the computer, needed after native changes) and
+  `preview` (a standalone APK). No iOS or store profiles yet. Ask before
   starting a build, adding another profile or publishing anything. The user signs in to Expo, not you.

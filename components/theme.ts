@@ -1,5 +1,5 @@
 export const color = {
-  ink: '#1B1A3A', muted: '#4B4A6B', line: '#7A7993', white: '#FFFFFF', paper: '#F3F4FB',
+  ink: '#1B1A3A', muted: '#4B4A6B', line: '#7A7993', white: '#FFFFFF', paper: '#F3F4FB', tile: '#DDE0EE',
   sky: '#D9E4FF', sun: '#FFD84D', mint: '#C9F0DC', lilac: '#E6DAFF', danger: '#A3162E',
   veil: '#FFFFFF8C', shade: '#1B1A3A99',
 } as const;

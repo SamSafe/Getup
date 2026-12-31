@@ -10,6 +10,7 @@ import { availabilitySchema, closetInventory, groupLooks, lookAvailability, mark
   type LookRow, type Status } from './availability';
 
 const directory = new Directory(Paths.document, 'garments');
+// Values without an extension are JPEGs. Cut-outs carry theirs, as in 'abc.png'.
 const photoIds = new Map<string, string>();
 let database: SQLiteDatabase | undefined;
 
@@ -38,11 +39,11 @@ function openCloset() {
     db.execSync('PRAGMA foreign_keys = ON');
     photoIds.clear();
     for (const row of db.getAllSync<{id:string; photo:string}>(currentPhotos)) photoIds.set(row.id, row.photo);
-    const ids = new Set(photoIds.values());
+    const names = new Set([...photoIds.values()].map(fileName));
     // Recover a copy left between copying the preview and inserting its row.
     for (const entry of directory.list()) {
-      if (entry instanceof File && /^[0-9a-f]{32}\.jpg$/.test(entry.name) &&
-          !ids.has(entry.name.slice(0, -4))) entry.delete();
+      if (entry instanceof File && /^[0-9a-f]{32}\.(jpg|png)$/.test(entry.name) &&
+          !names.has(entry.name)) entry.delete();
     }
     database = db;
     return db;
@@ -56,8 +57,20 @@ export function listGarments() {
   return openCloset().getAllSync<Garment>(closetInventory);
 }
 
+function fileName(photo: string) {
+  return photo.includes('.') ? photo : photo + '.jpg';
+}
+
+function photoFile(id: string) {
+  return new File(directory, fileName(photoIds.get(id) ?? id));
+}
+
 export function garmentUri(id: string) {
-  return new File(directory, (photoIds.get(id) ?? id) + '.jpg').uri;
+  return photoFile(id).uri;
+}
+
+export function isCutout(uri: string) {
+  return uri.endsWith('.png');
 }
 
 export type Preview = {file: File; width: number; height: number};
@@ -82,15 +95,18 @@ function wear(db: SQLiteDatabase, {category, id}: Slot) {
 export function saveGarment(preview: File, category: Category, name: string): Garment {
   const db = openCloset();
   const {id} = db.getFirstSync<{id: string}>('SELECT lower(hex(randomblob(16))) AS id')!;
-  const destination = new File(directory, id + '.jpg');
+  const photo = isCutout(preview.uri) ? id + '.png' : id;
+  const destination = new File(directory, fileName(photo));
   commitImport({
     copyPreview: () => preview.copySync(destination),
     record: () => db.withTransactionSync(() => {
       db.runSync('INSERT INTO garments (id, category, name) VALUES (?, ?, ?)', id, category, name.trim());
+      if (photo !== id) db.runSync(linkPhoto, id, photo);
       wear(db, {category, id});
     }),
     discardCopy: () => { if (destination.exists) destination.delete(); },
   });
+  photoIds.set(id, photo);
   return {id, category, name: name.trim(), status: 'Available'};
 }
 
@@ -125,7 +141,7 @@ export function changeCategory(id: string, category: Category): string[] {
 // Foreign keys refuse this while a saved outfit uses the garment. Check outfitsUsing first to explain why.
 export function deleteGarment(id: string) {
   const db = openCloset();
-  const photo = new File(directory, (photoIds.get(id) ?? id) + '.jpg');
+  const photo = photoFile(id);
   db.withTransactionSync(() => {
     db.runSync('DELETE FROM draft_slots WHERE garment_id = ?', id);
     db.runSync('DELETE FROM garment_photos WHERE garment_id = ?', id);
@@ -138,8 +154,9 @@ export function deleteGarment(id: string) {
 
 export function repairPhoto(id: string, preview: File) {
   const db = openCloset();
-  const {photo} = db.getFirstSync<{photo:string}>('SELECT lower(hex(randomblob(16))) AS photo')!;
-  const destination = new File(directory, photo + '.jpg');
+  const {name} = db.getFirstSync<{name: string}>('SELECT lower(hex(randomblob(16))) AS name')!;
+  const photo = isCutout(preview.uri) ? name + '.png' : name;
+  const destination = new File(directory, fileName(photo));
   commitImport({
     copyPreview: () => preview.copySync(destination),
     record: () => db.runSync(linkPhoto, id, photo),

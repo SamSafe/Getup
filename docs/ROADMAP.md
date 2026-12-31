@@ -44,9 +44,10 @@ Goal: the full core loop works end to end, even if rough.
 
 Goal: items actually look like clean stickers.
 
-- [ ] Move to Expo Dev Client / prebuild.
-- [ ] Native `removeBackground` module: iOS Vision + Android ML Kit behind the shim.
-- [ ] Original-photo review for unsupported devices, unavailable models and rejected masks.
+- [x] Move to Expo Dev Client / prebuild (Android build settings; no build made yet).
+- [x] Android `removeBackground` module with ML Kit. Needs a check on a real phone.
+- [ ] iPhone `removeBackground` module with Vision.
+- [x] Original-photo review for unsupported devices, unavailable models and rejected masks.
 - [ ] Cut-out quality pass: edge cleanup, drop shadow so items read as layered.
 
 **Exit criteria:** a typical closet photo produces a clean, usable cut-out on both platforms.

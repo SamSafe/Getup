@@ -31,6 +31,8 @@ npx eas-cli@latest build --platform android --profile preview
 
 `init` is needed once. It links the project to your Expo account and adds the project ID to `app.json`; commit that change. The installed app keeps its own closet, separate from the one in Expo Go.
 
+Removing photo backgrounds works only in an installed Android app, not in Expo Go. While working on it, build with `--profile development` instead. That app loads code from this computer: run `npm start -- --dev-client` and open Getup on the phone. It needs a new build only when native code or packages change. The first use downloads Google's cut-out model, so be online once; after that it works offline and photos stay on the phone.
+
 An iOS ad hoc build needs a registered device and Apple Developer Program membership. [Expo internal distribution](https://docs.expo.dev/build/internal-distribution/)
 
 ## The core idea in one loop
@@ -47,7 +49,7 @@ Open **My closet** from Dress and tap a garment to rename it, change its type, r
   backgrounds can be removed. No AI virtual try-on.
 - **Platform:** Expo / React Native — one codebase ships to iPhone **and** Android.
 - **Background cutout:** on-device and free on both platforms (iOS Vision + Android ML Kit),
-  behind a single `removeBackground()` shim. Not built yet.
+  behind a single `removeBackground()` shim. Built for Android, not for iPhone yet.
 
 Full reasoning in [docs/DECISIONS.md](docs/DECISIONS.md).
 

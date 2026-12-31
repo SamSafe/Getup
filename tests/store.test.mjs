@@ -89,3 +89,27 @@ test('an outfit is not saved when it is empty or a piece is unavailable', () => 
   assert.throws(() => closet.saveAvailableLook('', [{category: 'Outerwear', id: shirt}]));
   assert.equal(closet.personalLooks().length, before);
 });
+
+test('a cut-out keeps its transparency and survives a restart next to older photos', async () => {
+  const cutout = join(folder, 'cutout.png');
+  writeFileSync(cutout, 'cut');
+  const hat = closet.saveGarment(new File(cutout), 'Headwear', '');
+  closet.repairPhoto(jeans, new File(cutout));
+  const stray = join(folder, 'garments', 'c'.repeat(32) + '.png');
+  writeFileSync(stray, 'left by an interrupted save');
+  const reopened = await import('../lib/closet.ts?restart');
+  reopened.listGarments();
+  for (const id of [hat.id, jeans]) {
+    assert.equal(reopened.garmentUri(id), closet.garmentUri(id));
+    assert.ok(reopened.isCutout(reopened.garmentUri(id)));
+    assert.ok(existsSync(reopened.garmentUri(id)));
+  }
+  assert.ok(!reopened.isCutout(reopened.garmentUri(shirt)));
+  assert.ok(existsSync(photo(shirt)));
+  assert.ok(!existsSync(stray));
+  assert.ok(!existsSync(photo(jeans)));
+  reopened.repairPhoto(jeans, new File(source));
+  assert.ok(!reopened.isCutout(reopened.garmentUri(jeans)));
+  reopened.deleteGarment(hat.id);
+  assert.ok(!existsSync(closet.garmentUri(hat.id)));
+});
